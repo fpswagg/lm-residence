@@ -26,11 +26,24 @@ export function SplitReveal({ as: Tag = "div", children, className, on = "scroll
       const el = ref.current!
       let played = false
       let cancel = () => {}
+      // Phones: one soft rise for the whole block, no line splitting (it costs a lot of layout work there).
+      if (matchMedia("(max-width: 767px)").matches) {
+        const vars: gsap.TweenVars = { opacity: 0, y: 24, duration: 1, delay }
+        if (on === "gate") {
+          const tw = gsap.from(el, { ...vars, paused: true })
+          cancel = whenOpen(() => tw.play())
+          return () => cancel()
+        }
+        gsap.from(el, { ...vars, scrollTrigger: { trigger: el, start: "top 90%", once: true } })
+        return
+      }
       const split = SplitText.create(el, {
         type: by === "lines" ? "lines" : "words,lines",
         mask: by === "lines" ? "lines" : undefined,
         linesClass: "line-mask-line",
         autoSplit: true,
+        // Lines and words keep whole words: screen readers read the text as is, no extra label.
+        aria: "none",
         onSplit(self) {
           const targets = by === "lines" ? self.lines : self.words
           const vars: gsap.TweenVars =

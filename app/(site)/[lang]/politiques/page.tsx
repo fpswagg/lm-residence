@@ -4,18 +4,18 @@ import { Accordion } from "@/components/kit/accordion"
 import { Button } from "@/components/kit/button"
 import { getContent } from "@/lib/content"
 import { pick, type Lang } from "@/lib/i18n"
-import { alternates } from "@/lib/seo"
+import { alternates, withOg } from "@/lib/seo"
 
 type P = { params: Promise<{ lang: Lang }> }
 
 export async function generateMetadata({ params }: P): Promise<Metadata> {
   const { lang } = await params
   const t = pick(lang)
-  return {
+  return withOg({
     title: t("Conditions de séjour", "Stay conditions"),
     description: t("Horaires d’arrivée et de départ, annulation, paiement et règles de la maison à L.M. Résidence, Yaoundé.", "Arrival and departure times, cancellation, payment and house rules at L.M. Résidence, Yaoundé."),
     alternates: alternates(lang, "/politiques"),
-  }
+  })
 }
 
 export default async function PolitiquesPage({ params }: P) {

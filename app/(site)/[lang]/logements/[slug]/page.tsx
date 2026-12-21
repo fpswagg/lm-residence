@@ -10,7 +10,7 @@ import { TLink } from "@/components/site/transition"
 import { fcfa } from "@/lib/logements"
 import { getContent } from "@/lib/content"
 import { LANGS, pick, type Lang } from "@/lib/i18n"
-import { alternates } from "@/lib/seo"
+import { alternates, withOg } from "@/lib/seo"
 import { JsonLd, roomSchema } from "@/components/site/seo"
 import { showPrices, wa } from "@/lib/site"
 
@@ -27,13 +27,11 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
   const t = pick(lang)
   const l = (await getContent(lang)).logements.find((x) => x.slug === slug)
   if (!l) return {}
-  const p = l.photos[0]
-  return {
+  return withOg({
     title: l.nom,
     description: `${l.nom}, ${l.surface}, ${t(`pour ${l.capacite} personnes`, `for ${l.capacite} guests`)}, L.M. Résidence, Yaoundé. ${l.accroche}`.slice(0, 300),
     alternates: alternates(lang, `/logements/${l.slug}`),
-    openGraph: p ? { images: [{ url: p.src, width: p.width, height: p.height, alt: p.alt }] } : undefined,
-  }
+  })
 }
 
 export default async function LogementPage({ params }: { params: Params }) {

@@ -4,7 +4,7 @@ import { GalleryWall, type GalleryFilter } from "@/components/kit/gallery-wall"
 import { Button } from "@/components/kit/button"
 import { getContent } from "@/lib/content"
 import { pick, type Lang } from "@/lib/i18n"
-import { alternates } from "@/lib/seo"
+import { alternates, withOg } from "@/lib/seo"
 
 type P = { params: Promise<{ lang: Lang }> }
 
@@ -13,11 +13,11 @@ export async function generateMetadata({ params }: P): Promise<Metadata> {
   const t = pick(lang)
   const c = await getContent(lang)
   const names = c.logements.map((l) => l.court).join(", ")
-  return {
+  return withOg({
     title: t("Galerie", "Gallery"),
     description: t(`La maison en images : ${names}, les espaces communs et les détails de L.M. Résidence.`, `The house in pictures: ${names}, the shared spaces and the details of L.M. Résidence.`),
     alternates: alternates(lang, "/galerie"),
-  }
+  })
 }
 
 export default async function GaleriePage({ params }: P) {

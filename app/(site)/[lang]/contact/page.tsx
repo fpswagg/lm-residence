@@ -6,7 +6,7 @@ import { photo } from "@/lib/photos"
 import { site, tel, wa } from "@/lib/site"
 import { getContent } from "@/lib/content"
 import { pick, type Lang } from "@/lib/i18n"
-import { alternates } from "@/lib/seo"
+import { alternates, withOg } from "@/lib/seo"
 
 type P = { params: Promise<{ lang: Lang }> }
 
@@ -14,11 +14,11 @@ export async function generateMetadata({ params }: P): Promise<Metadata> {
   const { lang } = await params
   const t = pick(lang)
   const c = await getContent(lang)
-  return {
+  return withOg({
     title: "Contact",
     description: t(`Écrire ou appeler L.M. Résidence, ${c.contact.address}. Réponse sous 24 heures, WhatsApp disponible.`, `Write to or call L.M. Résidence, ${c.contact.address}. Reply within 24 hours, WhatsApp available.`),
     alternates: alternates(lang, "/contact"),
-  }
+  })
 }
 
 export default async function ContactPage({ params }: P) {

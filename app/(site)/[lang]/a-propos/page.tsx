@@ -7,18 +7,18 @@ import { photo } from "@/lib/photos"
 
 import { getContent } from "@/lib/content"
 import { pick, type Lang } from "@/lib/i18n"
-import { alternates } from "@/lib/seo"
+import { alternates, withOg } from "@/lib/seo"
 
 type P = { params: Promise<{ lang: Lang }> }
 
 export async function generateMetadata({ params }: P): Promise<Metadata> {
   const { lang } = await params
   const t = pick(lang)
-  return {
+  return withOg({
     title: t("La maison", "The house"),
     description: t("L’histoire, les valeurs et l’équipe de L.M. Résidence, maison d’hôtes à Yaoundé : bois sculpté, accueil chaleureux, sécurité 24 h/24.", "The story, values and team of L.M. Résidence, a guest house in Yaoundé: carved wood, a warm welcome, security 24/7."),
     alternates: alternates(lang, "/a-propos"),
-  }
+  })
 }
 
 export default async function AboutPage({ params }: P) {

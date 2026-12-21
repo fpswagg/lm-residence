@@ -194,7 +194,7 @@ export function ReservationFlow() {
 
       {/* Étapes */}
       <div ref={top} className="flex items-end justify-between gap-6">
-        <p className="label num text-ebony/55" aria-live="polite">
+        <p className="label num text-ebony/70" aria-live="polite">
           {t("Étape", "Step")} <span className="text-ebony">{pad(step + 1)}</span> / {pad(STEPS.length)} · {STEPS[step]}
         </p>
         {showPrices && room && n > 0 && (
@@ -254,7 +254,7 @@ export function ReservationFlow() {
 
         {step === 1 && (
           <fieldset>
-            <legend className="label text-ebony/55">{t("Quel logement ?", "Which room?")}</legend>
+            <legend className="label text-ebony/70">{t("Quel logement ?", "Which room?")}</legend>
             <div className="mt-6 grid gap-4 sm:grid-cols-2">
               {logements.map((l, i) => {
                 const on = slug === l.slug

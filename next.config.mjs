@@ -1,10 +1,13 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  // Share images read the residence photos from disk.
+  outputFileTracingIncludes: { '/*/**': ['./public/img/**'] },
   images: {
     formats: ["image/avif", "image/webp"],
     deviceSizes: [640, 828, 1080, 1440, 1920, 2400],
     imageSizes: [96, 160, 256, 384],
     minimumCacheTTL: 31536000,
+    remotePatterns: [{ protocol: 'https', hostname: 'sastorage.fpswagg.site' }],
   },
   async redirects() {
     return [

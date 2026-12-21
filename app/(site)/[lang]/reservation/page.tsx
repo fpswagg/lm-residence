@@ -5,18 +5,18 @@ import { ReservationFlow } from "@/components/forms/reservation-flow"
 import { photo } from "@/lib/photos"
 
 import { pick, type Lang } from "@/lib/i18n"
-import { alternates } from "@/lib/seo"
+import { alternates, withOg } from "@/lib/seo"
 
 type P = { params: Promise<{ lang: Lang }> }
 
 export async function generateMetadata({ params }: P): Promise<Metadata> {
   const { lang } = await params
   const t = pick(lang)
-  return {
+  return withOg({
     title: t("Réserver", "Book"),
     description: t("Demandez une réservation à L.M. Résidence, Yaoundé : choisissez vos dates et votre logement, nous confirmons sous 24 heures.", "Request a stay at L.M. Résidence, Yaoundé: pick your dates and your room, we confirm within 24 hours."),
     alternates: alternates(lang, "/reservation"),
-  }
+  })
 }
 
 export default async function ReservationPage({ params }: P) {

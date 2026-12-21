@@ -10,7 +10,7 @@ export function lp(lang: Lang, path: string): string {
 }
 
 /** The same path without its language part. */
-export const unlang = (path: string) => (path === "/en" ? "/" : path.startsWith("/en/") ? path.slice(3) : path)
+export const unlang = (path: string) => (path === "/en" || path === "/fr" ? "/" : /^\/(en|fr)\//.test(path) ? path.slice(3) : path)
 
 /** Picks the French or English copy. */
 export const pick = (lang: Lang) => (fr: string, en: string) => (lang === "en" ? en : fr)

@@ -8,21 +8,21 @@ import { fcfa } from "@/lib/logements"
 import { cn } from "@/lib/utils"
 import { getContent } from "@/lib/content"
 import { pick, type Lang } from "@/lib/i18n"
-import { alternates } from "@/lib/seo"
+import { alternates, withOg } from "@/lib/seo"
 
 type P = { params: Promise<{ lang: Lang }> }
 
 export async function generateMetadata({ params }: P): Promise<Metadata> {
   const { lang } = await params
   const t = pick(lang)
-  return {
+  return withOg({
     title: "Services",
     description: t(
       "Cuisinier sur place, blanchisserie, véhicule avec chauffeur et sécurité DAK 24 h/24 à L.M. Résidence, Yaoundé.",
       "Chef on site, laundry, car with driver and DAK security 24/7 at L.M. Résidence, Yaoundé.",
     ),
     alternates: alternates(lang, "/services"),
-  }
+  })
 }
 
 const WHEN: [string, string][] = [["Matin, midi et soir", "Morning, noon and night"], ["Pendant le séjour", "During your stay"], ["Jour et nuit", "Day and night"], ["24 h/24", "24/7"]]

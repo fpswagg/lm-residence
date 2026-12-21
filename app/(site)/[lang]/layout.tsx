@@ -64,7 +64,7 @@ export const viewport: Viewport = {
 
 /** Avant le premier rendu: « js » (le préloader peut s'afficher) et « seen » (déjà vu, ou moins
  *  d'animations demandées: on le saute). */
-const boot = `(function(d){var h=d.documentElement;h.classList.add('js');try{if(sessionStorage.getItem('lm-seen')||matchMedia('(prefers-reduced-motion: reduce)').matches)h.classList.add('seen')}catch(e){h.classList.add('seen')}})(document)`
+const boot = `(function(d){var h=d.documentElement;h.classList.add('js');try{if(sessionStorage.getItem('lm-seen')||matchMedia('(prefers-reduced-motion: reduce), (max-width: 767px)').matches)h.classList.add('seen')}catch(e){h.classList.add('seen')}})(document)`
 
 export default async function RootLayout({ children, params }: { children: React.ReactNode; params: Params }) {
   const { lang: raw } = await params
@@ -79,7 +79,7 @@ export default async function RootLayout({ children, params }: { children: React
         <JsonLd data={businessSchema(c)} />
       </head>
       <body>
-        <LangProvider lang={lang} content={c}>
+        <LangProvider lang={lang} content={{ ...c, galerie: [], services: [], histoire: [], valeurs: [] }}>
           <MotionProvider>
             <TransitionProvider>
               <a

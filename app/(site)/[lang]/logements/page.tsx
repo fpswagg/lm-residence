@@ -6,7 +6,7 @@ import { SplitReveal } from "@/components/motion/split-reveal"
 import { fcfa } from "@/lib/logements"
 import { getContent } from "@/lib/content"
 import { inWords, pick, type Lang } from "@/lib/i18n"
-import { alternates } from "@/lib/seo"
+import { alternates, withOg } from "@/lib/seo"
 import { photo } from "@/lib/photos"
 import { showPrices } from "@/lib/site"
 import { cn } from "@/lib/utils"
@@ -16,14 +16,14 @@ type P = { params: Promise<{ lang: Lang }> }
 export async function generateMetadata({ params }: P): Promise<Metadata> {
   const { lang } = await params
   const t = pick(lang)
-  return {
+  return withOg({
     title: t("Logements", "Rooms"),
     description: t(
       "Studios et chambre à L.M. Résidence, Yaoundé : climatisation, Wi-Fi, Canal+, cuisine équipée.",
       "Studios and a room at L.M. Résidence, Yaoundé: air conditioning, Wi-Fi, Canal+, equipped kitchen.",
     ),
     alternates: alternates(lang, "/logements"),
-  }
+  })
 }
 
 export default async function LogementsPage({ params }: P) {

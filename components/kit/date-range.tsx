@@ -151,7 +151,7 @@ export function DateRange({
   return (
     <div className={cn("relative", invalid && "[&_[data-cal-frame]]:border-terracotta")}>
       <div className="flex items-center justify-between gap-4">
-        <p className="label text-ebony/55" aria-live="polite">
+        <p className="label text-ebony/70" aria-live="polite">
           {!value.from && (en ? "Pick your arrival date" : "Choisissez la date d’arrivée")}
           {value.from && !value.to && (en ? "Then your departure date" : "Puis la date de départ")}
           {value.from &&
@@ -176,16 +176,16 @@ export function DateRange({
               <p className="display text-[clamp(1.75rem,2.6vw,2.5rem)] leading-none">
                 {cap(format(month, "LLLL", { locale }))} <span className="display-italic text-brass-deep">{format(month, "yyyy")}</span>
               </p>
-              <div role="grid" aria-label={cap(format(month, "LLLL yyyy", { locale }))} className="mt-6">
-                <div role="row" className="grid grid-cols-7">
+              <div role="group" aria-label={cap(format(month, "LLLL yyyy", { locale }))} className="mt-6">
+                <div aria-hidden className="grid grid-cols-7">
                   {WEEK.map((w) => (
-                    <span key={w} role="columnheader" className="label pb-3 text-center text-ebony/40">
+                    <span key={w} className="label pb-3 text-center text-ebony/40">
                       {w.slice(0, 1).toUpperCase()}
                       <span className="sr-only">{w}</span>
                     </span>
                   ))}
                 </div>
-                <div role="rowgroup" className="grid grid-cols-7 gap-y-1">
+                <div className="grid grid-cols-7 gap-y-1">
                   {days.map((d) => {
                     const out = !isSameMonth(d, month)
                     const departOk = !!value.from && !value.to && isAfter(d, value.from) && freeUntil(value.from, d)
@@ -199,7 +199,6 @@ export function DateRange({
                     return (
                       <div
                         key={key}
-                        role="gridcell"
                         className={cn(
                           "relative h-11 md:h-12",
                           (inRange || (isFrom && end) || isTo) && "before:absolute before:inset-y-1 before:bg-paper-3",

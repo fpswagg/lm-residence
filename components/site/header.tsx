@@ -167,7 +167,7 @@ export function Header() {
           style={{ backdropFilter: "blur(14px) saturate(1.2)", WebkitBackdropFilter: "blur(14px) saturate(1.2)" }}
         />
         <div className="shell flex h-[var(--header-h)] items-center justify-between gap-6">
-          <TLink href="/" className="group flex items-center gap-3" aria-label={t("L.M. Résidence, accueil", "L.M. Résidence, home")}>
+          <TLink href="/" className="group flex items-center gap-3" aria-label="L.M. Résidence">
             <Monogram className="h-10 w-auto transition-transform duration-700 ease-expo group-hover:-translate-y-0.5" title="" />
             <span className="hidden flex-col leading-none sm:flex">
               <span className="display text-[1.35rem] tracking-[-0.02em]">L.M. Résidence</span>
@@ -204,7 +204,7 @@ export function Header() {
               href={lp(other, pathname)}
               hrefLang={other}
               lang={other}
-              aria-label={t("English version", "Version française")}
+              title={t("English version", "Version française")}
               className={cn("label inline-flex h-11 items-center rounded-full px-3 transition-opacity duration-500 hover:opacity-100", "opacity-70")}
             >
               {other.toUpperCase()}

@@ -11,14 +11,14 @@ import { photo } from "@/lib/photos"
 import { showPrices } from "@/lib/site"
 import { getContent } from "@/lib/content"
 import { pick, type Lang } from "@/lib/i18n"
-import { alternates } from "@/lib/seo"
+import { alternates, withOg } from "@/lib/seo"
 
 type P = { params: Promise<{ lang: Lang }> }
 
 export async function generateMetadata({ params }: P): Promise<Metadata> {
   const { lang } = await params
   const c = await getContent(lang)
-  return { title: { absolute: c.seo.titre }, description: c.seo.description, alternates: alternates(lang, "/") }
+  return withOg({ title: { absolute: c.seo.titre }, description: c.seo.description, alternates: alternates(lang, "/") })
 }
 
 export default async function Home({ params }: P) {

@@ -27,12 +27,14 @@ export function Hero({ photo }: { photo: Photo }) {
     () => {
       const q = gsap.utils.selector(root)
       if (reducedMotion()) return
+      const phone = matchMedia("(max-width: 767px)").matches
 
       // Entrée (à l'ouverture de la porte)
       const intro = gsap
         .timeline({ paused: true })
-        .fromTo(q("[data-hero-arch]"), { clipPath: "inset(100% 0% 0% 0%)" }, { clipPath: "inset(0% 0% 0% 0%)", duration: 1.6, ease: "door" })
-        .fromTo(q("[data-hero-media]"), { scale: 1.45 }, { scale: 1.12, duration: 2.2 }, 0)
+        // Phones: the photo is there at once (it is the first thing they wait for); larger screens get the door.
+        .fromTo(q("[data-hero-arch]"), { clipPath: phone ? "inset(0% 0% 0% 0%)" : "inset(100% 0% 0% 0%)" }, { clipPath: "inset(0% 0% 0% 0%)", duration: 1.6, ease: "door" })
+        .fromTo(q("[data-hero-media]"), { scale: phone ? 1.2 : 1.45 }, { scale: 1.12, duration: 2.2 }, 0)
         .from(q("[data-hero-line]"), { yPercent: 105, duration: 1.4, stagger: 0.12 }, 0.35)
         .from(q("[data-hero-fade]"), { opacity: 0, y: 18, duration: 1, stagger: 0.08 }, 0.9)
       const cancel = whenOpen(() => intro.play())
@@ -86,7 +88,7 @@ export function Hero({ photo }: { photo: Photo }) {
               alt={photo.alt}
               fill
               priority
-              sizes="100vw"
+              sizes="(min-width: 768px) 30rem, 66vw"
               placeholder="blur"
               blurDataURL={photo.blur}
               className="object-cover"

@@ -17,7 +17,8 @@ export function MotionProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     const weak = (navigator.hardwareConcurrency ?? 8) <= 2
-    if (reducedMotion() || weak) return
+    // Touch screens scroll natively: smoothing there only costs battery and time.
+    if (reducedMotion() || weak || matchMedia("(pointer: coarse)").matches) return
     const l = new Lenis({ duration: 1.15, easing: (t) => 1 - Math.pow(1 - t, 4), touchMultiplier: 1.4 })
     l.on("scroll", ScrollTrigger.update)
     const tick = (time: number) => l.raf(time * 1000)
