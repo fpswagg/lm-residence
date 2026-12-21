@@ -1,6 +1,7 @@
 import Image from "next/image"
 import { SplitReveal } from "@/components/motion/split-reveal"
 import type { Photo } from "@/lib/photos"
+import { inWords, pick, type Lang } from "@/lib/i18n"
 
 function Pill({ photo, className = "" }: { photo: Photo; className?: string }) {
   return (
@@ -11,25 +12,26 @@ function Pill({ photo, className = "" }: { photo: Photo; className?: string }) {
 }
 
 /** Le manifeste: un paragraphe en grand, révélé mot à mot au scroll, avec de petites photos dans le texte. */
-export function Manifesto({ pills, stats }: { pills: [Photo, Photo, Photo]; stats: { value: string; label: string }[] }) {
+export function Manifesto({ pills, stats, lang, doors }: { pills: [Photo, Photo, Photo]; stats: { value: string; label: string }[]; lang: Lang; doors: number }) {
+  const t = pick(lang)
   return (
     <section data-theme="light" className="relative bg-paper py-[clamp(7rem,16vw,14rem)]">
       <div className="shell grid-12">
         <p className="label col-span-12 mb-10 flex items-center gap-4 text-brass-deep md:col-span-3 md:mb-0 md:pt-4">
           <span className="num">01</span>
           <span className="h-px w-10 bg-current opacity-50" />
-          La maison
+          {t("La maison", "The house")}
         </p>
         <SplitReveal
           as="p"
           by="words"
           className="col-span-12 serif-text text-[clamp(1.9rem,4.3vw,4.4rem)] leading-[1.08] tracking-[-0.02em] md:col-span-9"
         >
-          Ici, ni hall d’hôtel ni couloirs sans fin. Une maison
+          {t("Ici, ni hall d’hôtel ni couloirs sans fin. Une maison", "No hotel lobby, no endless corridors. A house")}
           <Pill photo={pills[0]} />
-          à Yaoundé, quatre portes, et des gens qui vous appellent par votre nom. Le chef prépare le
-          petit-déjeuner
-          <Pill photo={pills[1]} />, le chauffeur attend en bas, et la nuit, la maison veille
+          {t(`à Yaoundé, ${inWords(lang, doors)} portes, et des gens qui vous appellent par votre nom. Le chef prépare le petit-déjeuner`, `in Yaoundé, ${inWords(lang, doors)} doors, and people who call you by your name. The chef makes breakfast`)}
+          <Pill photo={pills[1]} />
+          {t(", le chauffeur attend en bas, et la nuit, la maison veille", ", the driver waits downstairs, and at night the house keeps watch")}
           <Pill photo={pills[2]} />.
         </SplitReveal>
 

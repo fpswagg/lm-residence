@@ -1,6 +1,8 @@
 "use client"
 
 import Link, { type LinkProps } from "next/link"
+import { useLang } from "./lang"
+import { lp, unlang } from "@/lib/i18n"
 import { usePathname, useRouter } from "next/navigation"
 import {
   createContext,
@@ -17,18 +19,22 @@ import { gsap, reducedMotion } from "@/components/motion/gsap"
 import { closeGate, openGate } from "@/lib/gate"
 import { useLenis } from "@/components/motion/motion-provider"
 
-const NAMES: Record<string, string> = {
-  "/": "Accueil",
-  "/logements": "Logements",
-  "/services": "Services",
-  "/galerie": "Galerie",
-  "/a-propos": "La maison",
-  "/contact": "Contact",
-  "/reservation": "Réserver",
-  "/politiques": "Politiques",
+const NAMES: Record<string, [string, string]> = {
+  "/": ["Accueil", "Home"],
+  "/logements": ["Logements", "Rooms"],
+  "/services": ["Services", "Services"],
+  "/galerie": ["Galerie", "Gallery"],
+  "/a-propos": ["La maison", "The house"],
+  "/contact": ["Contact", "Contact"],
+  "/reservation": ["Réserver", "Book"],
+  "/politiques": ["Conditions", "Conditions"],
 }
-const nameOf = (path: string) =>
-  NAMES[path] ?? NAMES["/" + (path.split("/")[1] ?? "")] ?? "L.M. Résidence"
+const nameOf = (full: string) => {
+  const en = full === "/en" || full.startsWith("/en/")
+  const path = unlang(full)
+  const n = NAMES[path] ?? NAMES["/" + (path.split("/")[1] ?? "")]
+  return n ? n[en ? 1 : 0] : "L.M. Résidence"
+}
 
 type Navigate = (href: string) => void
 const TransitionContext = createContext<Navigate | null>(null)
@@ -110,7 +116,10 @@ export const useNavigate = () => useContext(TransitionContext)
 type TLinkProps = LinkProps & Omit<AnchorHTMLAttributes<HTMLAnchorElement>, keyof LinkProps> & { children?: ReactNode }
 
 /** next/link avec la transition de rideau (clic simple sur un lien interne vers une autre page). */
-export const TLink = forwardRef<HTMLAnchorElement, TLinkProps>(function TLink({ onClick, href, ...rest }, ref) {
+export const TLink = forwardRef<HTMLAnchorElement, TLinkProps>(function TLink({ onClick, href: raw, ...rest }, ref) {
+  const lang = useLang()
+  // Liens internes écrits en français ("/logements"): en anglais, ils restent en anglais.
+  const href = typeof raw === "string" ? lp(lang, raw) : raw
   const navigate = useNavigate()
   const pathname = usePathname()
   const handle = (e: MouseEvent<HTMLAnchorElement>) => {

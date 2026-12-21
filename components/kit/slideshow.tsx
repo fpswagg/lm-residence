@@ -7,6 +7,9 @@ import { ArrowButton, Counter, ExpandIcon, Progress, Thumbs } from "./controls"
 import { Lightbox } from "./lightbox"
 import { roomLabel, type Photo } from "@/lib/photos"
 import { cn } from "@/lib/utils"
+import { useLang } from "@/components/site/lang"
+import { pick } from "@/lib/i18n"
+
 
 interface Props {
   photos: Photo[]
@@ -26,6 +29,8 @@ interface Props {
  * pilote la transition), compteur 01/08, barre de progression, vignettes, clavier, plein écran.
  */
 export function Slideshow({ photos, label, className, frameClassName = "aspect-[4/5] md:aspect-[4/3]", sizes, priority, thumbs = true, tone = "dark" }: Props) {
+  const lang = useLang()
+  const t = pick(lang)
   const stage = useRef<HTMLDivElement>(null)
   const { index, go, jump, next, prev, bind } = useSlides(stage, { count: photos.length })
   const [open, setOpen] = useState(false)
@@ -63,7 +68,7 @@ export function Slideshow({ photos, label, className, frameClassName = "aspect-[
         ref={stage}
         {...bind}
         onClick={() => setOpen(true)}
-        data-cursor="Glisser"
+        data-cursor={t("Glisser", "Drag")}
         className={cn("relative cursor-grab touch-pan-y select-none overflow-hidden data-[dragging]:cursor-grabbing", light ? "bg-ebony-3" : "bg-paper-3", frameClassName)}
       >
         {photos.map((ph, i) => (
@@ -73,7 +78,7 @@ export function Slideshow({ photos, label, className, frameClassName = "aspect-[
             aria-hidden={i !== 0}
             role="group"
             aria-roledescription="diapositive"
-            aria-label={`${i + 1} sur ${photos.length}`}
+            aria-label={t(`${i + 1} sur ${photos.length}`, `${i + 1} of ${photos.length}`)}
             className="absolute inset-0 overflow-hidden"
             style={i !== 0 ? { visibility: "hidden" } : undefined}
           >
@@ -98,11 +103,11 @@ export function Slideshow({ photos, label, className, frameClassName = "aspect-[
         <button
           type="button"
           onClick={(e) => (e.stopPropagation(), setOpen(true))}
-          aria-label={`Voir les photos de ${label} en plein écran`}
+          aria-label={t(`Voir les photos de ${label} en plein écran`, `See ${label} photos full screen`)}
           className="label absolute right-4 top-4 z-10 inline-flex h-11 items-center gap-2.5 rounded-full bg-paper/90 px-4 text-ebony backdrop-blur-sm transition-colors duration-500 hover:bg-ebony hover:text-paper"
         >
           <ExpandIcon className="size-4" />
-          <span className="hidden sm:inline">Plein écran</span>
+          <span className="hidden sm:inline">{t("Plein écran", "Full screen")}</span>
         </button>
       </div>
 
@@ -110,21 +115,21 @@ export function Slideshow({ photos, label, className, frameClassName = "aspect-[
         <Counter index={index} count={photos.length} />
         <Progress value={(index + 1) / photos.length} tone={tone} className="flex-1" />
         <div className="flex gap-2">
-          <ArrowButton dir="prev" onClick={prev} label="Photo précédente" tone={tone} />
-          <ArrowButton dir="next" onClick={next} label="Photo suivante" tone={tone} />
+          <ArrowButton dir="prev" onClick={prev} label={t("Photo précédente", "Previous photo")} tone={tone} />
+          <ArrowButton dir="next" onClick={next} label={t("Photo suivante", "Next photo")} tone={tone} />
         </div>
       </div>
 
       <div className="mt-4 flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
         <p className={cn("min-h-[2.5em] max-w-[44ch] text-sm leading-snug", light ? "text-paper/70" : "text-ebony/65")}>
-          <span className={cn("label mr-3", light ? "text-brass-light" : "text-brass-deep")}>{roomLabel(p.room)}</span>
+          <span className={cn("label mr-3", light ? "text-brass-light" : "text-brass-deep")}>{roomLabel(p.room, lang)}</span>
           {p.alt}
         </p>
         {thumbs && <Thumbs photos={photos} index={index} onSelect={(i) => go(i)} tone={tone} label={`Photos de ${label}`} className="md:max-w-[55%]" />}
       </div>
 
       <p className="sr-only" aria-live="polite">
-        Photo {index + 1} sur {photos.length}: {p.alt}
+        {t(`Photo ${index + 1} sur ${photos.length} : `, `Photo ${index + 1} of ${photos.length}: `)}{p.alt}
       </p>
 
       {open && (

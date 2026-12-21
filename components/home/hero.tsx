@@ -6,6 +6,8 @@ import { gsap, useGSAP, reducedMotion } from "@/components/motion/gsap"
 import { whenOpen } from "@/lib/gate"
 import type { Photo } from "@/lib/photos"
 import { heroVideo } from "@/lib/site"
+import { inWords } from "@/lib/i18n"
+import { useContent, useLang, useT } from "@/components/site/lang"
 
 /**
  * Premier écran: « Une maison, quatre portes. » autour d'une photo en arche. L'arche s'ouvre à
@@ -13,6 +15,12 @@ import { heroVideo } from "@/lib/site"
  * Quand une vidéo d'ambiance existera (lib/site.ts → heroVideo), elle remplace la photo.
  */
 export function Hero({ photo }: { photo: Photo }) {
+  const t = useT()
+  const lang = useLang()
+  const c = useContent()
+  const n = c.logements.length
+  const studios = c.logements.filter((l) => l.type === "studio").length
+  const doors = inWords(lang, n)
   const root = useRef<HTMLElement>(null)
 
   useGSAP(
@@ -54,7 +62,7 @@ export function Hero({ photo }: { photo: Photo }) {
   )
 
   return (
-    <section ref={root} data-theme="light" className="relative h-[100svh] min-h-[600px] overflow-hidden bg-paper" aria-label="Accueil">
+    <section ref={root} data-theme="light" className="relative h-[100svh] min-h-[600px] overflow-hidden bg-paper" aria-label={t("Accueil", "Home")}>
       {/* Photo en arche */}
       <div
         data-hero-arch
@@ -88,22 +96,22 @@ export function Hero({ photo }: { photo: Photo }) {
         </div>
         <div className="absolute inset-0 bg-gradient-to-t from-ebony/55 via-transparent to-transparent" aria-hidden />
         <div data-hero-caption className="absolute inset-x-0 bottom-0 shell pb-10 text-paper opacity-0">
-          <p className="label mb-3 text-paper/75">Studio Alain-Christophe — la table ronde</p>
+          <p className="label mb-3 text-paper/75">{photo.alt}</p>
           <p className="display text-big max-w-[14ch]">
-            Entrez, <em className="display-italic">vous êtes chez vous.</em>
+            {t("Entrez, ", "Come in, ")}<em className="display-italic">{t("vous êtes chez vous.", "make yourself at home.")}</em>
           </p>
         </div>
       </div>
 
       {/* Titre */}
       <h1 className="pointer-events-none relative z-10 h-full">
-        <span className="sr-only">L.M. Résidence, Yaoundé: une maison, quatre portes.</span>
+        <span className="sr-only">{t(`L.M. Résidence, Yaoundé: une maison, ${doors} portes.`, `L.M. Résidence, Yaoundé: one house, ${doors} doors.`)}</span>
         <span aria-hidden data-hero-l1 className="absolute left-[var(--gutter)] top-[calc(var(--header-h)+9svh)] block overflow-hidden md:top-[22svh]">
-          <span data-hero-line className="display block text-giant">Une maison,</span>
+          <span data-hero-line className="display block text-giant">{t("Une maison,", "One house,")}</span>
         </span>
         <span aria-hidden data-hero-l2 className="absolute bottom-[17svh] right-[var(--gutter)] block overflow-hidden text-right md:bottom-[16svh]">
           <span data-hero-line className="display block text-giant">
-            quatre <em className="display-italic text-brass-deep">portes.</em>
+            {doors} <em className="display-italic text-brass-deep">{t("portes.", "doors.")}</em>
           </span>
         </span>
       </h1>
@@ -111,14 +119,16 @@ export function Hero({ photo }: { photo: Photo }) {
       {/* Bas d'écran */}
       <div className="absolute inset-x-0 bottom-0 z-10 shell flex items-end justify-between gap-6 pb-6 md:pb-8">
         <p data-hero-fade className="max-w-[34ch] text-[0.95rem] leading-snug text-ebony/75 max-md:hidden">
-          Trois studios et une chambre dans une maison calme de Yaoundé, quartier Hippodrome. Le chef, le
-          chauffeur et la sécurité veillent sur votre séjour.
+          {t(
+            `${inWords("fr", studios).replace(/^une$/, "un").replace(/^./, (x) => x.toUpperCase())} studio${studios > 1 ? "s" : ""}${n - studios ? ` et ${inWords("fr", n - studios)} chambre${n - studios > 1 ? "s" : ""}` : ""} dans une maison calme de Yaoundé, quartier Hippodrome. Le chef, le chauffeur et la sécurité veillent sur votre séjour.`,
+            `${inWords("en", studios).replace(/^./, (x) => x.toUpperCase())} studio${studios > 1 ? "s" : ""}${n - studios ? ` and ${inWords("en", n - studios)} room${n - studios > 1 ? "s" : ""}` : ""} in a quiet house in Yaoundé, Hippodrome area. The chef, the driver and the guards look after your stay.`,
+          )}
         </p>
         <p data-hero-fade className="label flex items-center gap-3 text-ebony/70">
           <span className="relative block h-8 w-px overflow-hidden bg-ebony/15">
             <span className="absolute inset-x-0 top-0 h-1/2 animate-[scrollhint_2.2s_var(--ease-in-out)_infinite] bg-ebony" />
           </span>
-          Défiler
+          {t("Défiler", "Scroll")}
         </p>
         <p data-hero-fade className="label text-right text-ebony/70">
           Yaoundé

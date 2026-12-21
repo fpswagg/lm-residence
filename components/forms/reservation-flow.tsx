@@ -3,7 +3,7 @@
 import Image from "next/image"
 import { useSearchParams } from "next/navigation"
 import { useEffect, useRef, useState, type FormEvent } from "react"
-import { format } from "date-fns"
+import { addDays, format, isBefore } from "date-fns"
 import { gsap, reducedMotion } from "@/components/motion/gsap"
 import { useLenis } from "@/components/motion/motion-provider"
 import { DateRange, fmtDay, nights, type Range } from "@/components/kit/date-range"
@@ -11,16 +11,22 @@ import { Choice, Field, Honeypot, TextArea } from "@/components/kit/field"
 import { Button, Tag } from "@/components/kit/button"
 import { Progress, pad } from "@/components/kit/controls"
 import { Sent, SendError } from "@/components/kit/form-status"
-import { fcfa, logements } from "@/lib/logements"
+import { fcfa } from "@/lib/logements"
+import { useContent, useLang } from "@/components/site/lang"
+import { pick } from "@/lib/i18n"
 import { reservationSchema, fieldErrors } from "@/lib/schemas"
-import { showPrices, site, wa } from "@/lib/site"
+import { showPrices, wa } from "@/lib/site"
 import { cn } from "@/lib/utils"
 
-const STEPS = ["Dates", "Logement", "Coordonnées", "Récapitulatif"] as const
 const iso = (d?: Date) => (d ? format(d, "yyyy-MM-dd") : "")
 
 /** Réservation en quatre temps: dates → logement → coordonnées → récapitulatif. */
 export function ReservationFlow() {
+  const lang = useLang()
+  const t = pick(lang)
+  const c = useContent()
+  const logements = c.logements
+  const STEPS = [t("Dates", "Dates"), t("Logement", "Room"), t("Coordonnées", "Your details"), t("Récapitulatif", "Summary")]
   const params = useSearchParams()
   const pre = params.get("logement") ?? ""
   const preSlug = logements.find((l) => l.slug === pre || String(l.id) === pre)?.slug ?? ""
@@ -33,6 +39,37 @@ export function ReservationFlow() {
   const [who, setWho] = useState({ nom: "", email: "", telephone: "", message: "", site: "" })
   const [errors, setErrors] = useState<Record<string, string>>({})
   const [status, setStatus] = useState<"idle" | "sending" | "sent" | "error">("idle")
+  const [reference, setReference] = useState("")
+  const [taken, setTaken] = useState<Record<string, Set<string>>>({})
+
+  // Nights already taken in SSS, per room.
+  const loadTaken = () =>
+    fetch("/api/disponibilites", { cache: "no-store" })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((j: { rooms?: Record<string, string[]> } | null) => {
+        if (j?.rooms) setTaken(Object.fromEntries(Object.entries(j.rooms).map(([k, v]) => [k, new Set(v)])))
+      })
+      .catch(() => undefined)
+  useEffect(() => {
+    void loadTaken()
+  }, [])
+
+  // Calendar: one room chosen → its nights; else only nights when every room is taken.
+  const blocked = (() => {
+    if (slug) return taken[slug] ?? new Set<string>()
+    const sets = logements.map((l) => taken[l.slug] ?? new Set<string>())
+    if (!sets.length) return new Set<string>()
+    return new Set([...sets[0]!].filter((d) => sets.every((x) => x.has(d))))
+  })()
+  const freeFor = (roomSlug: string) => {
+    if (!range.from || !range.to) return true
+    const set = taken[roomSlug]
+    if (!set) return true
+    for (let d = range.from; isBefore(d, range.to); d = addDays(d, 1)) if (set.has(iso(d))) return false
+    return true
+  }
+  const paiement = c.policies.find((x) => x.id === "paiement")?.meta
+  const annulation = c.policies.find((x) => x.id === "annulation")?.meta
   const panel = useRef<HTMLDivElement>(null)
   const top = useRef<HTMLDivElement>(null)
   const dir = useRef(1)
@@ -45,6 +82,7 @@ export function ReservationFlow() {
     dateArrivee: iso(range.from),
     dateDepart: iso(range.to),
     nombrePersonnes: guests,
+    lang,
   }
 
   // Changement d'étape: le panneau sort, le suivant entre dans le sens de la marche.
@@ -61,14 +99,15 @@ export function ReservationFlow() {
   const check = (s: number) => {
     const e: Record<string, string> = {}
     if (s === 0) {
-      if (!range.from || !range.to) e.dates = "Choisissez une date d’arrivée et une date de départ."
+      if (!range.from || !range.to) e.dates = t("Choisissez une date d’arrivée et une date de départ.", "Pick an arrival date and a departure date.")
     }
     if (s === 1) {
-      if (!room) e.logement = "Choisissez un logement."
-      else if (Number(guests) > room.capacite) e.logement = `${room.court} accueille ${room.capacite} personnes au plus.`
+      if (!room) e.logement = t("Choisissez un logement.", "Pick a room.")
+      else if (!freeFor(room.slug)) e.logement = t(`${room.court} est déjà pris à ces dates. Choisissez un autre logement ou d’autres dates.`, `${room.court} is already taken on these dates. Pick another room or other dates.`)
+      else if (Number(guests) > room.capacite) e.logement = t(`${room.court} accueille ${room.capacite} personnes au plus.`, `${room.court} sleeps ${room.capacite} at most.`)
     }
     if (s >= 2) {
-      const r = reservationSchema.safeParse(payload)
+      const r = reservationSchema(lang).safeParse(payload)
       if (!r.success) Object.assign(e, fieldErrors(r.error))
     }
     setErrors(e)
@@ -97,7 +136,18 @@ export function ReservationFlow() {
         setStep(j.fields?.dateArrivee || j.fields?.dateDepart ? 0 : 2)
         return
       }
+      if (r.status === 409) {
+        const j = await r.json().catch(() => ({}))
+        await loadTaken()
+        setErrors({ logement: j.message || t("Ce logement est déjà pris à ces dates.", "This room is already taken on these dates.") })
+        setStatus("idle")
+        dir.current = -1
+        setStep(1)
+        return
+      }
       if (!r.ok) throw new Error(String(r.status))
+      const j = await r.json().catch(() => ({}))
+      setReference(j.reference ?? "")
       setStatus("sent")
     } catch {
       setStatus("error")
@@ -109,35 +159,47 @@ export function ReservationFlow() {
     if (errors[k]) setErrors(({ [k]: _, ...rest }) => rest)
   }
 
-  if (status === "sent")
+  if (status === "sent") {
+    const du = range.from ? fmtDay(range.from, lang) : ""
+    const au = range.to ? fmtDay(range.to, lang) : ""
+    const waText = t(
+      `Bonjour, je suis ${who.nom}. Je viens de demander le ${room?.nom} à L.M. Résidence, du ${du} au ${au}, pour ${guests} personne(s).${reference ? ` Référence : ${reference}.` : ""}`,
+      `Hello, I am ${who.nom}. I just asked for the ${room?.nom} at L.M. Résidence, from ${du} to ${au}, for ${guests} guest(s).${reference ? ` Reference: ${reference}.` : ""}`,
+    )
     return (
-      <Sent title={<>Demande <em className="display-italic text-brass-deep">reçue.</em></>} className="py-10">
+      <Sent title={<>{t("Demande ", "Request ")}<em className="display-italic text-brass-deep">{t("reçue.", "received.")}</em></>} className="py-10">
         <p>
-          {room?.nom}, du {range.from && fmtDay(range.from)} au {range.to && fmtDay(range.to)}. Nous vérifions la disponibilité et revenons vers vous sous 24 heures pour confirmer, avec les modalités d’acompte.
+          {t(
+            `${room?.nom}, du ${du} au ${au}. Ces dates sont gardées pour vous. Nous vous appelons sous 24 heures pour confirmer et parler de l’acompte.`,
+            `${room?.nom}, from ${du} to ${au}. These dates are held for you. We will call you within 24 hours to confirm and talk about the deposit.`,
+          )}
+          {reference && <> {t("Votre référence : ", "Your reference: ")}<span className="num">{reference}</span>.</>}
         </p>
-        <div className="mt-8 flex flex-wrap gap-3">
-          <Button href={wa(site.whatsapp, `Bonjour, je viens d’envoyer une demande pour le ${room?.nom} du ${iso(range.from)} au ${iso(range.to)}.`)} variant="outline" icon="whatsapp">
-            Confirmer sur WhatsApp
+        <p className="mt-4 text-ebony/70">{t("Pour aller plus vite, envoyez aussi votre demande sur WhatsApp :", "For a faster answer, send your request on WhatsApp too:")}</p>
+        <div className="mt-6 flex flex-wrap gap-3">
+          <Button href={wa(c.contact.whatsapp, waText)} variant="solid" icon="whatsapp">
+            {t("Envoyer sur WhatsApp", "Send on WhatsApp")}
           </Button>
           <Button href="/" variant="link">
-            Retour à l’accueil
+            {t("Retour à l’accueil", "Back to home")}
           </Button>
         </div>
       </Sent>
     )
+  }
 
   return (
-    <form onSubmit={submit} noValidate aria-label="Demande de réservation" className="relative">
+    <form onSubmit={submit} noValidate aria-label={t("Demande de réservation", "Booking request")} className="relative">
       <Honeypot value={who.site} onChange={(x) => setWho((s) => ({ ...s, site: x }))} />
 
       {/* Étapes */}
       <div ref={top} className="flex items-end justify-between gap-6">
         <p className="label num text-ebony/55" aria-live="polite">
-          Étape <span className="text-ebony">{pad(step + 1)}</span> / {pad(STEPS.length)} · {STEPS[step]}
+          {t("Étape", "Step")} <span className="text-ebony">{pad(step + 1)}</span> / {pad(STEPS.length)} · {STEPS[step]}
         </p>
         {showPrices && room && n > 0 && (
           <p className="label num hidden text-ebony/55 sm:block">
-            {n} nuit{n > 1 ? "s" : ""} · {room.court} · <span className="text-ebony">{fcfa(n * room.prix)}</span>
+            {n} {t("nuit", "night")}{n > 1 ? "s" : ""} · {room.court} · <span className="text-ebony">{fcfa(n * room.prix)}</span>
           </p>
         )}
       </div>
@@ -161,29 +223,46 @@ export function ReservationFlow() {
       <div ref={panel} className="mt-14 min-h-[28rem]">
         {step === 0 && (
           <div className="space-y-12">
-            <DateRange value={range} onChange={(r) => (setRange(r), setErrors({}))} invalid={!!errors.dates} />
+            <div>
+              <DateRange value={range} onChange={(r) => (setRange(r), setErrors({}))} invalid={!!errors.dates} lang={lang} blocked={blocked} />
+              {blocked.size > 0 && (
+                <p className="mt-6 text-sm text-ebony/55">
+                  {room
+                    ? t(`Les jours barrés sont déjà pris pour ${room.court}.`, `Crossed-out days are already taken for ${room.court}.`)
+                    : t("Les jours barrés sont complets.", "Crossed-out days are fully booked.")}
+                </p>
+              )}
+            </div>
             {errors.dates && <SendError>{errors.dates}</SendError>}
             <Choice
-              legend="Combien serez-vous ?"
+              legend={t("Combien serez-vous ?", "How many guests?")}
               name="guests"
               value={guests}
               onChange={setGuests}
-              options={["1", "2", "3", "4"].map((g) => ({ value: g, label: g === "4" ? "4 et +" : g }))}
+              options={["1", "2", "3", "4"].map((g) => ({ value: g, label: g === "4" ? t("4 et +", "4+") : g }))}
             />
-            {Number(guests) > 2 && <p className="max-w-[52ch] text-sm text-ebony/60">Nos logements accueillent deux personnes. À trois ou plus, réservez deux logements: indiquez-le dans votre message, nous organisons tout.</p>}
+            {Number(guests) > 2 && (
+              <p className="max-w-[52ch] text-sm text-ebony/60">
+                {t(
+                  "Nos logements accueillent deux personnes. À trois ou plus, réservez deux logements : dites-le dans votre message, on s’occupe de tout.",
+                  "Our rooms sleep two. For three or more, book two rooms: say so in your message and we will arrange it.",
+                )}
+              </p>
+            )}
           </div>
         )}
 
         {step === 1 && (
           <fieldset>
-            <legend className="label text-ebony/55">Quel logement ?</legend>
+            <legend className="label text-ebony/55">{t("Quel logement ?", "Which room?")}</legend>
             <div className="mt-6 grid gap-4 sm:grid-cols-2">
               {logements.map((l, i) => {
                 const on = slug === l.slug
+                const free = freeFor(l.slug)
                 const p = l.photos[0]!
                 return (
-                  <label key={l.slug} className={cn("group/opt relative flex cursor-pointer gap-5 border p-3 transition-colors duration-500", on ? "border-ebony bg-paper" : "border-ebony/15 hover:border-ebony/50")}>
-                    <input type="radio" name="logement" value={l.slug} checked={on} onChange={() => (setSlug(l.slug), setErrors({}))} className="peer sr-only" />
+                  <label key={l.slug} className={cn("group/opt relative flex cursor-pointer gap-5 border p-3 transition-colors duration-500", on ? "border-ebony bg-paper" : "border-ebony/15 hover:border-ebony/50", !free && "cursor-not-allowed opacity-45 hover:border-ebony/15")}>
+                    <input type="radio" name="logement" value={l.slug} checked={on} disabled={!free} onChange={() => (setSlug(l.slug), setErrors({}))} className="peer sr-only" />
                     <span className={cn("relative block aspect-[3/4] w-24 shrink-0 overflow-hidden bg-paper-3 sm:w-28", i % 2 && "shape-arch")}>
                       <Image src={p.src} alt="" fill sizes="120px" className="object-cover transition-transform duration-[1200ms] ease-expo group-hover/opt:scale-105" style={{ objectPosition: p.position }} />
                     </span>
@@ -191,11 +270,12 @@ export function ReservationFlow() {
                       <span className="label num text-brass-deep">{pad(i + 1)}</span>
                       <span className="display mt-2 text-[2rem] leading-none">{l.court}</span>
                       <span className="label num mt-auto pt-4 text-ebony/55">
-                        {l.surface} · {l.capacite} pers.
+                        {l.surface} · {l.capacite} {t("pers.", "guests")}
                       </span>
+                      {!free && <span className="label mt-1 text-terracotta">{t("Déjà pris à ces dates", "Taken on these dates")}</span>}
                       {showPrices && (
                         <span className="serif-text num mt-1 text-lg">
-                          {n > 0 ? fcfa(n * l.prix) : fcfa(l.prix)} <span className="label text-ebony/45">{n > 0 ? `${n} nuit${n > 1 ? "s" : ""}` : "la nuit"}</span>
+                          {n > 0 ? fcfa(n * l.prix) : fcfa(l.prix)} <span className="label text-ebony/45">{n > 0 ? `${n} ${t("nuit", "night")}${n > 1 ? "s" : ""}` : t("la nuit", "per night")}</span>
                         </span>
                       )}
                     </span>
@@ -215,10 +295,10 @@ export function ReservationFlow() {
 
         {step === 2 && (
           <div className="grid gap-x-10 gap-y-6 md:grid-cols-2">
-            <Field id="r-nom" label="Nom" name="nom" autoComplete="name" required value={who.nom} onChange={setW("nom")} error={errors.nom} />
-            <Field id="r-telephone" label="Téléphone" hint="WhatsApp de préférence" name="telephone" type="tel" autoComplete="tel" required value={who.telephone} onChange={setW("telephone")} error={errors.telephone} />
+            <Field id="r-nom" label={t("Nom", "Name")} name="nom" autoComplete="name" required value={who.nom} onChange={setW("nom")} error={errors.nom} />
+            <Field id="r-telephone" label={t("Téléphone", "Phone")} hint={t("WhatsApp de préférence", "WhatsApp if possible")} name="telephone" type="tel" autoComplete="tel" required value={who.telephone} onChange={setW("telephone")} error={errors.telephone} />
             <Field id="r-email" label="E-mail" name="email" type="email" autoComplete="email" required value={who.email} onChange={setW("email")} error={errors.email} className="md:col-span-2" />
-            <TextArea id="r-message" label="Message" hint="facultatif" name="message" value={who.message} onChange={setW("message")} error={errors.message} placeholder="Heure d’arrivée, chauffeur depuis l’aéroport, repas…" className="md:col-span-2" />
+            <TextArea id="r-message" label="Message" hint={t("facultatif", "optional")} name="message" value={who.message} onChange={setW("message")} error={errors.message} placeholder={t("Heure d’arrivée, chauffeur depuis l’aéroport, repas…", "Arrival time, airport pickup, meals…")} className="md:col-span-2" />
           </div>
         )}
 
@@ -231,11 +311,11 @@ export function ReservationFlow() {
             )}
             <dl className="col-span-12 border-t border-ebony/15 md:col-span-6 md:col-start-7">
               {[
-                ["Logement", room?.nom ?? "—", 1],
-                ["Arrivée", range.from ? fmtDay(range.from) : "—", 0],
-                ["Départ", range.to ? fmtDay(range.to) : "—", 0],
-                ["Personnes", guests === "4" ? "4 et +" : guests, 0],
-                ["Nom", who.nom, 2],
+                [t("Logement", "Room"), room?.nom ?? "—", 1],
+                [t("Arrivée", "Arrival"), range.from ? fmtDay(range.from, lang) : "—", 0],
+                [t("Départ", "Departure"), range.to ? fmtDay(range.to, lang) : "—", 0],
+                [t("Personnes", "Guests"), guests === "4" ? t("4 et +", "4+") : guests, 0],
+                [t("Nom", "Name"), who.nom, 2],
                 ["Contact", [who.telephone, who.email].filter(Boolean).join(" · "), 2],
               ].map(([k, v, s]) => (
                 <div key={k as string} className="flex items-baseline justify-between gap-6 border-b border-ebony/15 py-4">
@@ -243,7 +323,7 @@ export function ReservationFlow() {
                   <dd className="flex items-baseline gap-4 text-right">
                     <span className="serif-text text-lg">{v}</span>
                     <button type="button" onClick={() => goto(s as number)} className="label link-line text-ebony/45 hover:text-ebony">
-                      Modifier
+                      {t("Modifier", "Edit")}
                     </button>
                   </dd>
                 </div>
@@ -251,16 +331,16 @@ export function ReservationFlow() {
               {showPrices && room && n > 0 && (
                 <div className="flex items-baseline justify-between gap-6 py-5">
                   <dt className="label text-ebony/50">
-                    Estimation · {n} nuit{n > 1 ? "s" : ""}
+                    {t("Estimation", "Estimate")} · {n} {t("nuit", "night")}{n > 1 ? "s" : ""}
                   </dt>
                   <dd className="display num text-mid">{fcfa(n * room.prix)}</dd>
                 </div>
               )}
             </dl>
             <div className="col-span-12 flex flex-wrap gap-2 md:col-span-6 md:col-start-7">
-              <Tag tone="sage" dot>Sans engagement</Tag>
-              <Tag>Acompte 30 % à la confirmation</Tag>
-              <Tag>Annulation gratuite à J-7</Tag>
+              <Tag tone="sage" dot>{t("Sans engagement", "No commitment")}</Tag>
+              {paiement && <Tag>{paiement}</Tag>}
+              {annulation && <Tag>{annulation}</Tag>}
             </div>
           </div>
         )}
@@ -269,15 +349,15 @@ export function ReservationFlow() {
       <div className="mt-14 flex flex-wrap items-center justify-between gap-4 border-t border-ebony/15 pt-8">
         {step > 0 ? (
           <Button variant="link" icon="none" onClick={() => goto(step - 1)}>
-            ← Retour
+            ← {t("Retour", "Back")}
           </Button>
         ) : (
           <span />
         )}
         <div className="flex flex-wrap items-center gap-4">
-          {status === "error" && <SendError>L’envoi n’a pas abouti. Réessayez, ou passez par WhatsApp.</SendError>}
+          {status === "error" && <SendError>{t("L’envoi n’a pas marché. Réessayez, ou passez par WhatsApp.", "Sending did not work. Try again, or use WhatsApp.")}</SendError>}
           <Button type="submit" disabled={status === "sending"}>
-            {step < 3 ? "Continuer" : status === "sending" ? "Envoi…" : "Envoyer la demande"}
+            {step < 3 ? t("Continuer", "Continue") : status === "sending" ? t("Envoi…", "Sending…") : t("Envoyer la demande", "Send the request")}
           </Button>
         </div>
       </div>

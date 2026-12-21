@@ -1,11 +1,12 @@
 import type { MetadataRoute } from "next"
 import { site } from "@/lib/site"
-import { logements } from "@/lib/logements"
+import { getContent } from "@/lib/content"
+import { lp } from "@/lib/i18n"
 
 type Freq = MetadataRoute.Sitemap[number]["changeFrequency"]
 
 const pages: [string, Freq, number][] = [
-  ["", "weekly", 1],
+  ["/", "weekly", 1],
   ["/logements", "weekly", 0.9],
   ["/reservation", "monthly", 0.9],
   ["/galerie", "weekly", 0.8],
@@ -15,10 +16,21 @@ const pages: [string, Freq, number][] = [
   ["/politiques", "yearly", 0.3],
 ]
 
-export default function sitemap(): MetadataRoute.Sitemap {
+export const revalidate = 3600
+
+/** Every page in French and English, each pointing to its other language. */
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const now = new Date()
-  return [
-    ...pages.map(([p, changeFrequency, priority]) => ({ url: `${site.url}${p}`, lastModified: now, changeFrequency, priority })),
-    ...logements.map((l) => ({ url: `${site.url}/logements/${l.slug}`, lastModified: now, changeFrequency: "monthly" as const, priority: 0.8 })),
-  ]
+  const { logements } = await getContent("fr")
+  const all: [string, Freq, number][] = [...pages, ...logements.map((l): [string, Freq, number] => [`/logements/${l.slug}`, "monthly", 0.8])]
+  const url = (lang: "fr" | "en", p: string) => `${site.url}${lp(lang, p) === "/" ? "" : lp(lang, p)}`
+  return all.flatMap(([p, changeFrequency, priority]) =>
+    (["fr", "en"] as const).map((lang) => ({
+      url: url(lang, p),
+      lastModified: now,
+      changeFrequency,
+      priority: lang === "fr" ? priority : Math.round(priority * 90) / 100,
+      alternates: { languages: { fr: url("fr", p), en: url("en", p), "x-default": url("fr", p) } },
+    })),
+  )
 }

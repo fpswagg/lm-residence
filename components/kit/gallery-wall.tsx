@@ -6,6 +6,9 @@ import { gsap, Flip, ScrollTrigger, useGSAP, reducedMotion } from "@/components/
 import { Lightbox } from "./lightbox"
 import { roomLabel, type Photo } from "@/lib/photos"
 import { cn } from "@/lib/utils"
+import { useLang } from "@/components/site/lang"
+import { pick } from "@/lib/i18n"
+
 
 export interface GalleryFilter {
   id: string
@@ -23,6 +26,8 @@ const matcher = (f: GalleryFilter) => (p: Photo) =>
  * réarrangent le mur (Flip: les photos glissent à leur nouvelle place), un clic ouvre le plein écran.
  */
 export function GalleryWall({ photos, filters, studios }: { photos: Photo[]; filters: GalleryFilter[]; studios: Record<string, string> }) {
+  const lang = useLang()
+  const t = pick(lang)
   const root = useRef<HTMLDivElement>(null)
   const [filter, setFilter] = useState(filters[0]!.id)
   const [open, setOpen] = useState<number | null>(null)
@@ -89,7 +94,7 @@ export function GalleryWall({ photos, filters, studios }: { photos: Photo[]; fil
   return (
     <div ref={root}>
       <div className="shell sticky top-0 z-20 -mt-px bg-paper/90 py-4 backdrop-blur-md" data-theme="light">
-        <div role="group" aria-label="Filtrer les photos" data-lenis-prevent className="flex gap-2 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+        <div role="group" aria-label={t("Filtrer les photos", "Filter the photos")} data-lenis-prevent className="flex gap-2 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
           {filters.map((f) => {
             const n = photos.filter(tests.get(f.id)!).length
             const on = f.id === filter
@@ -129,7 +134,7 @@ export function GalleryWall({ photos, filters, studios }: { photos: Photo[]; fil
               ref={(el) => void (el ? items.current.set(p.id, el) : items.current.delete(p.id))}
               className={cn("mb-[clamp(0.75rem,1.6vw,1.5rem)] break-inside-avoid", !visible && "hidden")}
             >
-              <button type="button" data-cursor="Voir" onClick={() => setOpen(idx)} className="group/tile block w-full text-left" aria-label={`Agrandir: ${p.alt}`} tabIndex={visible ? 0 : -1}>
+              <button type="button" data-cursor={t("Voir", "View")} onClick={() => setOpen(idx)} className="group/tile block w-full text-left" aria-label={t(`Agrandir : ${p.alt}`, `Enlarge: ${p.alt}`)} tabIndex={visible ? 0 : -1}>
                 <span
                   data-tile-frame
                   className={cn("relative block overflow-hidden bg-paper-3", arch && "shape-arch")}
@@ -147,7 +152,7 @@ export function GalleryWall({ photos, filters, studios }: { photos: Photo[]; fil
                   />
                 </span>
                 <span className="mt-3 flex items-baseline justify-between gap-3">
-                  <span className="label text-ebony/60">{roomLabel(p.room)}</span>
+                  <span className="label text-ebony/60">{roomLabel(p.room, lang)}</span>
                   {p.studio && <span className="label text-ebony/40">{studios[p.studio]}</span>}
                 </span>
               </button>
@@ -160,7 +165,7 @@ export function GalleryWall({ photos, filters, studios }: { photos: Photo[]; fil
         <Lightbox
           photos={shown}
           start={open}
-          title="Galerie"
+          title={t("Galerie", "Gallery")}
           originOf={(i) => items.current.get(shown[i]!.id)?.querySelector<HTMLElement>("[data-tile-frame]")}
           onClose={() => setOpen(null)}
         />

@@ -8,6 +8,9 @@ import { useLenis } from "@/components/motion/motion-provider"
 import { useSlides } from "./use-slides"
 import { ArrowButton, CloseIcon, Counter, Progress, Thumbs } from "./controls"
 import { roomLabel, type Photo } from "@/lib/photos"
+import { useLang } from "@/components/site/lang"
+import { pick } from "@/lib/i18n"
+
 
 interface Props {
   photos: Photo[]
@@ -32,6 +35,8 @@ const insetOf = (el: HTMLElement | null | undefined) => {
  * glisser à gauche/droite, glisser vers le bas pour fermer, clavier (← → Début Fin Échap), vignettes.
  */
 export function Lightbox({ photos, start, title, originOf, onClose }: Props) {
+  const lang = useLang()
+  const t = pick(lang)
   const root = useRef<HTMLDivElement>(null)
   const shell = useRef<HTMLDivElement>(null)
   const stage = useRef<HTMLDivElement>(null)
@@ -134,14 +139,14 @@ export function Lightbox({ photos, start, title, originOf, onClose }: Props) {
 
   const p = photos[index]!
   return createPortal(
-    <div ref={root} role="dialog" aria-modal="true" aria-label={title ?? "Photos en plein écran"} data-theme="dark" data-lenis-prevent className="fixed inset-0 z-[95] text-paper">
+    <div ref={root} role="dialog" aria-modal="true" aria-label={title ?? t("Photos en plein écran", "Full-screen photos")} data-theme="dark" data-lenis-prevent className="fixed inset-0 z-[95] text-paper">
       <div ref={shell} className="absolute inset-0 overflow-hidden">
         <div data-lb-backdrop className="absolute inset-0 bg-ebony" />
 
         <div
           ref={stage}
           {...bind}
-          data-cursor="Glisser"
+          data-cursor={t("Glisser", "Drag")}
           className="absolute inset-x-0 bottom-[10.5rem] top-[4.75rem] touch-none select-none data-[dragging]:cursor-grabbing md:inset-x-[7.5rem] md:bottom-[10.5rem] md:top-[5.5rem]"
         >
           {photos.map((ph, i) => (
@@ -172,23 +177,23 @@ export function Lightbox({ photos, start, title, originOf, onClose }: Props) {
         </div>
 
         <div data-lb-ui className="pointer-events-none absolute inset-x-[var(--gutter)] top-1/2 hidden -translate-y-1/2 justify-between md:flex">
-          <ArrowButton dir="prev" tone="light" onClick={prev} label="Photo précédente" className="pointer-events-auto" />
-          <ArrowButton dir="next" tone="light" onClick={next} label="Photo suivante" className="pointer-events-auto" />
+          <ArrowButton dir="prev" tone="light" onClick={prev} label={t("Photo précédente", "Previous photo")} className="pointer-events-auto" />
+          <ArrowButton dir="next" tone="light" onClick={next} label={t("Photo suivante", "Next photo")} className="pointer-events-auto" />
         </div>
 
         <div data-lb-ui className="absolute inset-x-0 bottom-0 px-[var(--gutter)] pb-5">
           <div className="flex items-end justify-between gap-6">
             <p className="max-w-[56ch] text-sm leading-snug text-paper/75">
-              <span className="label mr-3 text-brass-light">{roomLabel(p.room)}</span>
+              <span className="label mr-3 text-brass-light">{roomLabel(p.room, lang)}</span>
               {p.alt}
             </p>
-            <p className="label hidden shrink-0 text-paper/40 lg:block">← → pour naviguer · Échap pour fermer</p>
+            <p className="label hidden shrink-0 text-paper/40 lg:block">{t("← → pour naviguer · Échap pour fermer", "← → to browse · Esc to close")}</p>
           </div>
           <Progress value={(index + 1) / photos.length} tone="light" className="mt-4" />
           <Thumbs photos={photos} index={index} onSelect={(i) => go(i)} tone="light" className="mt-3 justify-start md:justify-center" />
         </div>
         <p className="sr-only" aria-live="polite">
-          Photo {index + 1} sur {photos.length}: {p.alt}
+          {t(`Photo ${index + 1} sur ${photos.length} : `, `Photo ${index + 1} of ${photos.length}: `)}{p.alt}
         </p>
       </div>
     </div>,

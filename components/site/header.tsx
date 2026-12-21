@@ -8,10 +8,11 @@ import { useLenis } from "@/components/motion/motion-provider"
 import { Magnetic } from "@/components/motion/magnetic"
 import { TLink } from "./transition"
 import { Monogram } from "./monogram"
-import { nav, site, tel, wa } from "@/lib/site"
+import { navOf, site, tel, wa } from "@/lib/site"
+import { lp, unlang } from "@/lib/i18n"
+import { useContent, useLang, useT } from "./lang"
 import { cn } from "@/lib/utils"
 
-const MENU = [{ href: "/", label: "Accueil" }, ...nav, { href: "/reservation", label: "Réserver" }]
 const MENU_PHOTOS: Record<string, string> = {
   "/": "/img/escalier.jpg",
   "/logements": "/img/chambre-jp.jpg",
@@ -28,7 +29,14 @@ const MENU_PHOTOS: Record<string, string> = {
  * très grand et une photo dans une arche.
  */
 export function Header() {
-  const pathname = usePathname()
+  const lang = useLang()
+  const t = useT()
+  const c = useContent()
+  const nav = navOf(lang)
+  const MENU = [{ href: "/", label: t("Accueil", "Home") }, ...nav, { href: "/reservation", label: t("Réserver", "Book") }]
+  const fullPath = usePathname()
+  const pathname = unlang(fullPath)
+  const other = lang === "fr" ? "en" : "fr"
   const lenis = useLenis()
   const bar = useRef<HTMLElement>(null)
   const menu = useRef<HTMLDivElement>(null)
@@ -159,7 +167,7 @@ export function Header() {
           style={{ backdropFilter: "blur(14px) saturate(1.2)", WebkitBackdropFilter: "blur(14px) saturate(1.2)" }}
         />
         <div className="shell flex h-[var(--header-h)] items-center justify-between gap-6">
-          <TLink href="/" className="group flex items-center gap-3" aria-label="L.M. Résidence, accueil">
+          <TLink href="/" className="group flex items-center gap-3" aria-label={t("L.M. Résidence, accueil", "L.M. Résidence, home")}>
             <Monogram className="h-10 w-auto transition-transform duration-700 ease-expo group-hover:-translate-y-0.5" title="" />
             <span className="hidden flex-col leading-none sm:flex">
               <span className="display text-[1.35rem] tracking-[-0.02em]">L.M. Résidence</span>
@@ -167,7 +175,7 @@ export function Header() {
             </span>
           </TLink>
 
-          <nav aria-label="Navigation principale" className="hidden items-center gap-8 lg:flex">
+          <nav aria-label={t("Navigation principale", "Main navigation")} className="hidden items-center gap-8 lg:flex">
             {nav.slice(0, 4).map((l) => (
               <TLink
                 key={l.href}
@@ -189,25 +197,34 @@ export function Header() {
                   light ? "bg-paper text-ebony hover:bg-brass-light" : "bg-ebony text-paper hover:bg-brass-deep",
                 )}
               >
-                Réserver
+                {t("Réserver", "Book")}
               </TLink>
             </Magnetic>
+            <a
+              href={lp(other, pathname)}
+              hrefLang={other}
+              lang={other}
+              aria-label={t("English version", "Version française")}
+              className={cn("label inline-flex h-11 items-center rounded-full px-3 transition-opacity duration-500 hover:opacity-100", "opacity-70")}
+            >
+              {other.toUpperCase()}
+            </a>
             <button
               id="menu-toggle"
               type="button"
               onClick={() => setOpen((o) => !o)}
               aria-expanded={open}
               aria-controls="site-menu"
-              aria-label={open ? "Fermer le menu" : "Ouvrir le menu"}
+              aria-label={open ? t("Fermer le menu", "Close the menu") : t("Ouvrir le menu", "Open the menu")}
               className={cn(
                 "label group inline-flex h-11 items-center gap-3 rounded-full border px-5 transition-colors duration-500",
                 light ? "border-paper/30 hover:border-paper" : "border-ebony/25 hover:border-ebony",
               )}
             >
               <span className="relative block h-[1.2em] overflow-hidden leading-[1.2em]">
-                <span aria-hidden className="invisible block h-0">Fermer</span>
+                <span aria-hidden className="invisible block h-0">{t("Fermer", "Close")}</span>
                 <span className={cn("block transition-transform duration-700 ease-expo", open && "-translate-y-full")}>Menu</span>
-                <span className={cn("absolute inset-0 block translate-y-full transition-transform duration-700 ease-expo", open && "translate-y-0")}>Fermer</span>
+                <span className={cn("absolute inset-0 block translate-y-full transition-transform duration-700 ease-expo", open && "translate-y-0")}>{t("Fermer", "Close")}</span>
               </span>
               <span aria-hidden className="relative flex h-2.5 w-4 flex-col justify-between">
                 <span className={cn("h-px w-full bg-current transition-transform duration-500", open && "translate-y-[4.5px] rotate-45")} />
@@ -278,20 +295,20 @@ export function Header() {
           </div>
           <div className="col-span-12 mt-10 grid grid-cols-2 gap-6 border-t border-paper/10 pt-6 text-paper/70 sm:grid-cols-4">
             <div data-menu-foot>
-              <p className="label mb-2 text-paper/40">Adresse</p>
-              <p className="text-sm">{site.address}<br />{site.city}, {site.addressHint}</p>
+              <p className="label mb-2 text-paper/40">{t("Adresse", "Address")}</p>
+              <p className="text-sm">{c.contact.address}<br />{site.addressHint[lang]}</p>
             </div>
             <div data-menu-foot>
-              <p className="label mb-2 text-paper/40">Téléphone</p>
-              <a href={tel(site.phone)} tabIndex={open ? 0 : -1} className="link-line text-sm">{site.phone}</a>
+              <p className="label mb-2 text-paper/40">{t("Téléphone", "Phone")}</p>
+              <a href={tel(c.contact.phone)} tabIndex={open ? 0 : -1} className="link-line text-sm">{c.contact.phone}</a>
             </div>
             <div data-menu-foot>
               <p className="label mb-2 text-paper/40">WhatsApp</p>
-              <a href={wa(site.whatsapp, "Bonjour, je souhaite des informations sur L.M. Résidence.")} target="_blank" rel="noopener" tabIndex={open ? 0 : -1} className="link-line text-sm">Écrire un message</a>
+              <a href={wa(c.contact.whatsapp, t("Bonjour, je souhaite des informations sur L.M. Résidence.", "Hello, I would like some information about L.M. Résidence."))} target="_blank" rel="noopener" tabIndex={open ? 0 : -1} className="link-line text-sm">{t("Écrire un message", "Send a message")}</a>
             </div>
             <div data-menu-foot>
-              <p className="label mb-2 text-paper/40">Accueil</p>
-              <p className="text-sm">24 h / 24, 7 j / 7</p>
+              <p className="label mb-2 text-paper/40">{t("Accueil", "Front desk")}</p>
+              <p className="text-sm">{t("24 h / 24, 7 j / 7", "24/7")}</p>
             </div>
           </div>
         </div>

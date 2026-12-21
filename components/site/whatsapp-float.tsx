@@ -3,18 +3,21 @@
 import { useEffect, useState } from "react"
 import { usePathname } from "next/navigation"
 import { WhatsAppIcon } from "./icons"
-import { site, wa } from "@/lib/site"
+import { wa } from "@/lib/site"
+import { useContent, useT } from "./lang"
 import { cn } from "@/lib/utils"
 
-/** Bouton WhatsApp flottant: apparaît après le premier écran, se retire près du pied de page. */
+/** Bouton WhatsApp flottant (numéro de la boutique SSS): toujours là, se retire près du pied de page. */
 export function WhatsAppFloat() {
   const [show, setShow] = useState(false)
   const pathname = usePathname()
+  const c = useContent()
+  const t = useT()
   useEffect(() => {
     const check = () => {
       const footer = document.querySelector("footer")
       const nearEnd = footer ? footer.getBoundingClientRect().top < window.innerHeight * 0.9 : false
-      setShow(window.scrollY > window.innerHeight * 0.6 && !nearEnd)
+      setShow(!nearEnd)
     }
     check()
     window.addEventListener("scroll", check, { passive: true })
@@ -22,10 +25,10 @@ export function WhatsAppFloat() {
   }, [pathname])
   return (
     <a
-      href={wa(site.whatsapp, "Bonjour, je souhaite des informations sur L.M. Résidence.")}
+      href={wa(c.contact.whatsapp, t("Bonjour, je souhaite des informations sur L.M. Résidence.", "Hello, I would like some information about L.M. Résidence."))}
       target="_blank"
       rel="noopener"
-      aria-label="Écrire sur WhatsApp"
+      aria-label={t("Écrire sur WhatsApp", "Message us on WhatsApp")}
       tabIndex={show ? 0 : -1}
       className={cn(
         "fixed bottom-5 right-5 z-[60] flex size-14 items-center justify-center rounded-full bg-sage-deep text-paper shadow-[0_10px_30px_-10px_rgb(21_17_13/0.5)] transition-[transform,opacity,background-color] duration-700 ease-expo hover:bg-ebony sm:bottom-8 sm:right-8",

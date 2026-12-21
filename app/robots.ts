@@ -1,15 +1,10 @@
+import type { MetadataRoute } from "next"
 import { site } from "@/lib/site"
-import { MetadataRoute } from 'next'
 
 export default function robots(): MetadataRoute.Robots {
-  const baseUrl = site.url
-  
   return {
-    rules: {
-      userAgent: '*',
-      allow: '/',
-      disallow: ['/admin/', '/api/'],
-    },
-    sitemap: `${baseUrl}/sitemap.xml`,
+    rules: { userAgent: "*", allow: "/", disallow: ["/dashboard", "/auth/", "/api/", "/fr/"] },
+    sitemap: `${site.url}/sitemap.xml`,
+    host: site.url,
   }
 }

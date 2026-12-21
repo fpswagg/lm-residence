@@ -16,7 +16,8 @@ import {
   startOfMonth,
   startOfWeek,
 } from "date-fns"
-import { fr } from "date-fns/locale"
+import { enGB, fr } from "date-fns/locale"
+import type { Lang } from "@/lib/i18n"
 import { gsap, reducedMotion } from "@/components/motion/gsap"
 import { ArrowButton } from "./controls"
 import { cn } from "@/lib/utils"
@@ -26,10 +27,15 @@ export interface Range {
   to?: Date
 }
 
-const WEEK = ["lun.", "mar.", "mer.", "jeu.", "ven.", "sam.", "dim."]
+const WEEKS: Record<Lang, string[]> = {
+  fr: ["lun.", "mar.", "mer.", "jeu.", "ven.", "sam.", "dim."],
+  en: ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"],
+}
+const LOC = { fr, en: enGB }
 const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1)
 export const nights = (r: Range) => (r.from && r.to ? differenceInCalendarDays(r.to, r.from) : 0)
-export const fmtDay = (d: Date) => format(d, "EEE d MMM", { locale: fr })
+export const fmtDay = (d: Date, lang: Lang = "fr") => format(d, "EEE d MMM", { locale: LOC[lang] })
+const ymd = (d: Date) => format(d, "yyyy-MM-dd")
 
 function useMonths() {
   const [n, setN] = useState(2)
@@ -48,7 +54,31 @@ function useMonths() {
  * second = départ, la plage se dessine au survol. Clavier: flèches (jour/semaine), Pages (mois),
  * Entrée pour choisir. Les mois glissent quand on change de page.
  */
-export function DateRange({ value, onChange, minDate, invalid }: { value: Range; onChange: (r: Range) => void; minDate?: Date; invalid?: boolean }) {
+export function DateRange({
+  value,
+  onChange,
+  minDate,
+  invalid,
+  lang = "fr",
+  blocked,
+}: {
+  value: Range
+  onChange: (r: Range) => void
+  minDate?: Date
+  invalid?: boolean
+  lang?: Lang
+  /** Nights already taken (yyyy-MM-dd): no arrival on them, no stay across them. */
+  blocked?: Set<string>
+}) {
+  const locale = LOC[lang]
+  const WEEK = WEEKS[lang]
+  const en = lang === "en"
+  const isBlocked = (d: Date) => !!blocked?.has(ymd(d))
+  // Free nights from `from` up to the night before `d`: `d` can be the departure day.
+  const freeUntil = (from: Date, d: Date) => {
+    for (let x = from; isBefore(x, d); x = addDays(x, 1)) if (isBlocked(x)) return false
+    return true
+  }
   const today = startOfDay(new Date())
   const min = minDate ? startOfDay(minDate) : today
   const months = useMonths()
@@ -77,8 +107,9 @@ export function DateRange({ value, onChange, minDate, invalid }: { value: Range;
   const pick = (d: Date) => {
     if (isBefore(d, min)) return
     const { from, to } = value
-    if (!from || to || !isAfter(d, from)) onChange({ from: d, to: undefined })
-    else onChange({ from, to: d })
+    if (from && !to && isAfter(d, from) && freeUntil(from, d)) return onChange({ from, to: d })
+    if (isBlocked(d)) return
+    onChange({ from: d, to: undefined })
   }
 
   const moveFocus = (d: Date) => {
@@ -121,13 +152,15 @@ export function DateRange({ value, onChange, minDate, invalid }: { value: Range;
     <div className={cn("relative", invalid && "[&_[data-cal-frame]]:border-terracotta")}>
       <div className="flex items-center justify-between gap-4">
         <p className="label text-ebony/55" aria-live="polite">
-          {!value.from && "Choisissez la date d’arrivée"}
-          {value.from && !value.to && "Puis la date de départ"}
-          {value.from && value.to && `${nights(value)} nuit${nights(value) > 1 ? "s" : ""} · ${fmtDay(value.from)} → ${fmtDay(value.to)}`}
+          {!value.from && (en ? "Pick your arrival date" : "Choisissez la date d’arrivée")}
+          {value.from && !value.to && (en ? "Then your departure date" : "Puis la date de départ")}
+          {value.from &&
+            value.to &&
+            `${nights(value)} ${en ? "night" : "nuit"}${nights(value) > 1 ? "s" : ""} · ${fmtDay(value.from, lang)} → ${fmtDay(value.to, lang)}`}
         </p>
         <div className="flex gap-2">
-          <ArrowButton dir="prev" label="Mois précédent" disabled={!canPrev} onClick={() => page(-1)} />
-          <ArrowButton dir="next" label="Mois suivant" onClick={() => page(1)} />
+          <ArrowButton dir="prev" label={en ? "Previous month" : "Mois précédent"} disabled={!canPrev} onClick={() => page(-1)} />
+          <ArrowButton dir="next" label={en ? "Next month" : "Mois suivant"} onClick={() => page(1)} />
         </div>
       </div>
 
@@ -141,9 +174,9 @@ export function DateRange({ value, onChange, minDate, invalid }: { value: Range;
           return (
             <div key={format(month, "yyyy-MM")}>
               <p className="display text-[clamp(1.75rem,2.6vw,2.5rem)] leading-none">
-                {cap(format(month, "LLLL", { locale: fr }))} <span className="display-italic text-brass-deep">{format(month, "yyyy")}</span>
+                {cap(format(month, "LLLL", { locale }))} <span className="display-italic text-brass-deep">{format(month, "yyyy")}</span>
               </p>
-              <div role="grid" aria-label={cap(format(month, "LLLL yyyy", { locale: fr }))} className="mt-6">
+              <div role="grid" aria-label={cap(format(month, "LLLL yyyy", { locale }))} className="mt-6">
                 <div role="row" className="grid grid-cols-7">
                   {WEEK.map((w) => (
                     <span key={w} role="columnheader" className="label pb-3 text-center text-ebony/40">
@@ -155,7 +188,9 @@ export function DateRange({ value, onChange, minDate, invalid }: { value: Range;
                 <div role="rowgroup" className="grid grid-cols-7 gap-y-1">
                   {days.map((d) => {
                     const out = !isSameMonth(d, month)
-                    const off = isBefore(d, min)
+                    const departOk = !!value.from && !value.to && isAfter(d, value.from) && freeUntil(value.from, d)
+                    const taken = isBlocked(d)
+                    const off = isBefore(d, min) || (taken && !departOk)
                     const isFrom = value.from && isSameDay(d, value.from)
                     const isTo = end && isSameDay(d, end)
                     const inRange = value.from && end && isAfter(d, value.from) && isBefore(d, end)
@@ -180,7 +215,7 @@ export function DateRange({ value, onChange, minDate, invalid }: { value: Range;
                           tabIndex={isSameDay(d, focus) ? 0 : -1}
                           disabled={off}
                           aria-pressed={!!(isFrom || (value.to && isTo))}
-                          aria-label={`${format(d, "EEEE d MMMM yyyy", { locale: fr })}${isFrom ? ", arrivée" : ""}${value.to && isTo ? ", départ" : ""}`}
+                          aria-label={`${format(d, "EEEE d MMMM yyyy", { locale })}${taken ? (en ? ", taken" : ", déjà pris") : ""}${isFrom ? (en ? ", arrival" : ", arrivée") : ""}${value.to && isTo ? (en ? ", departure" : ", départ") : ""}`}
                           onClick={() => {
                             setFocus(d)
                             pick(d)
@@ -190,6 +225,7 @@ export function DateRange({ value, onChange, minDate, invalid }: { value: Range;
                           className={cn(
                             "num relative z-[1] mx-auto grid size-11 place-items-center rounded-full text-[0.95rem] transition-colors duration-300 md:size-12",
                             off ? "cursor-default text-ebony/20" : "hover:bg-ebony/8 cursor-pointer",
+                            taken && !isTo && "line-through decoration-terracotta/70",
                             (isFrom || isTo) && "bg-ebony text-paper hover:bg-ebony",
                             isSameDay(d, today) && !isFrom && !isTo && "after:absolute after:bottom-1.5 after:size-1 after:rounded-full after:bg-brass",
                           )}

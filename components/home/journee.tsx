@@ -4,6 +4,7 @@ import Image from "next/image"
 import { useRef } from "react"
 import { gsap, useGSAP, reducedMotion } from "@/components/motion/gsap"
 import type { Photo } from "@/lib/photos"
+import { useT } from "@/components/site/lang"
 
 export interface Moment {
   time: string
@@ -21,6 +22,7 @@ const INK = ["#15110D", "#15110D", "#15110D", "#F3EDE3"]
  * lune) traverse l'arc, chaque heure apporte sa photo et son service. Sans animation: liste simple.
  */
 export function Journee({ moments }: { moments: Moment[] }) {
+  const t = useT()
   const root = useRef<HTMLElement>(null)
 
   useGSAP(
@@ -87,10 +89,10 @@ export function Journee({ moments }: { moments: Moment[] }) {
             <p className="label flex items-center gap-4 opacity-70">
               <span className="num">03</span>
               <span className="h-px w-10 bg-current opacity-50" />
-              Les services
+              {t("Les services", "The services")}
             </p>
             <h2 id="journee-title" className="display text-big mt-8">
-              Une journée <em className="display-italic">à L.M.</em>
+              {t("Une journée ", "A day ")}<em className="display-italic">{t("à L.M.", "at L.M.")}</em>
             </h2>
           </div>
 
@@ -109,7 +111,7 @@ export function Journee({ moments }: { moments: Moment[] }) {
                 </p>
                 <h3 className="serif-text mt-4 text-2xl">{m.title}</h3>
                 <p className="mt-3 max-w-[38ch] opacity-75">{m.text}</p>
-                <span className="sr-only">Étape {i + 1} sur {moments.length}</span>
+                <span className="sr-only">{t(`Étape ${i + 1} sur ${moments.length}`, `Step ${i + 1} of ${moments.length}`)}</span>
               </li>
             ))}
           </ol>

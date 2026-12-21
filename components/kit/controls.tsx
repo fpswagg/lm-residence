@@ -122,7 +122,7 @@ export function Thumbs({
           key={p.id}
           type="button"
           onClick={() => onSelect(i)}
-          aria-label={`Photo ${i + 1}: ${p.alt}`}
+          aria-label={`Photo ${i + 1} : ${p.alt}`}
           aria-current={i === index ? "true" : undefined}
           className={cn(
             "group/thumb relative h-14 w-11 shrink-0 overflow-hidden md:h-16 md:w-12",

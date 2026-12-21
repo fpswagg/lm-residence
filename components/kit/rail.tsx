@@ -4,6 +4,9 @@ import { Children, useCallback, useRef, useState, type KeyboardEvent, type React
 import { gsap, Draggable, useGSAP, reducedMotion } from "@/components/motion/gsap"
 import { ArrowButton, Counter, Progress } from "./controls"
 import { cn } from "@/lib/utils"
+import { useLang } from "@/components/site/lang"
+import { pick } from "@/lib/i18n"
+
 
 interface Props {
   children: ReactNode
@@ -21,6 +24,7 @@ interface Props {
  * le plus proche. Flèches, clavier, compteur et progression suivent la position réelle.
  */
 export function Rail({ children, label, className, itemClassName = "w-[78vw] sm:w-[46vw] lg:w-[30vw]", tone = "dark", head }: Props) {
+  const t = pick(useLang())
   const view = useRef<HTMLDivElement>(null)
   const track = useRef<HTMLDivElement>(null)
   const drag = useRef<Draggable | null>(null)
@@ -117,8 +121,8 @@ export function Rail({ children, label, className, itemClassName = "w-[78vw] sm:
         {state.scrollable && (
           <div className="flex items-center gap-5">
             <Counter index={state.index} count={items.length} />
-            <ArrowButton dir="prev" onClick={() => goTo(state.index - 1)} label="Précédent" tone={tone} disabled={state.progress <= 0.001} />
-            <ArrowButton dir="next" onClick={() => goTo(state.index + 1)} label="Suivant" tone={tone} disabled={state.progress >= 0.999} />
+            <ArrowButton dir="prev" onClick={() => goTo(state.index - 1)} label={t("Précédent", "Previous")} tone={tone} disabled={state.progress <= 0.001} />
+            <ArrowButton dir="next" onClick={() => goTo(state.index + 1)} label={t("Suivant", "Next")} tone={tone} disabled={state.progress >= 0.999} />
           </div>
         )}
       </div>
@@ -133,12 +137,12 @@ export function Rail({ children, label, className, itemClassName = "w-[78vw] sm:
             dragged.current = false
           }
         }}
-        data-cursor={state.scrollable ? "Glisser" : undefined}
+        data-cursor={state.scrollable ? t("Glisser", "Drag") : undefined}
         className="mt-10 overflow-hidden outline-offset-4 md:mt-14"
       >
         <div ref={track} className="flex w-max gap-[clamp(1rem,2vw,2rem)] px-[var(--gutter)] will-change-transform">
           {items.map((c, i) => (
-            <div key={i} className={cn("shrink-0", itemClassName)} role="group" aria-roledescription="élément" aria-label={`${i + 1} sur ${items.length}`}>
+            <div key={i} className={cn("shrink-0", itemClassName)} role="group" aria-roledescription={t("élément", "item")} aria-label={t(`${i + 1} sur ${items.length}`, `${i + 1} of ${items.length}`)}>
               {c}
             </div>
           ))}

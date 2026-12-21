@@ -2,17 +2,21 @@ import { TLink } from "./transition"
 import { Magnetic } from "@/components/motion/magnetic"
 import { SplitReveal } from "@/components/motion/split-reveal"
 import { ArrowIcon, WhatsAppIcon } from "./icons"
-import { nav, site, tel, wa } from "@/lib/site"
+import { navOf, site, tel, wa } from "@/lib/site"
+import { pick, type Lang } from "@/lib/i18n"
+import type { Content } from "@/lib/content"
 
 /** Pied de page: une invitation en très grand, les coordonnées, puis le nom qui déborde du bas. */
-export function Footer() {
+export function Footer({ lang, c }: { lang: Lang; c: Content }) {
+  const t = pick(lang)
+  const nav = navOf(lang)
   const year = new Date().getFullYear()
   return (
     <footer data-theme="dark" className="relative overflow-hidden bg-ebony text-paper">
       <div className="shell pt-[clamp(6rem,14vw,12rem)]">
-        <p className="label mb-8 text-brass-light">Séjour court ou long</p>
+        <p className="label mb-8 text-brass-light">{t("Séjour court ou long", "Short or long stays")}</p>
         <SplitReveal as="h2" className="display text-huge max-w-[12ch]">
-          La porte est <em className="display-italic text-brass-light">ouverte</em>.
+          {t("La porte est ", "The door is ")}<em className="display-italic text-brass-light">{t("ouverte", "open")}</em>.
         </SplitReveal>
         <div className="mt-12 flex flex-wrap items-center gap-4">
           <Magnetic>
@@ -20,13 +24,13 @@ export function Footer() {
               href="/reservation"
               className="label group inline-flex h-14 items-center gap-4 rounded-full bg-paper px-8 text-ebony transition-colors duration-500 hover:bg-brass-light"
             >
-              Demander une réservation
+              {t("Demander une réservation", "Ask to book")}
               <ArrowIcon className="size-4 transition-transform duration-500 group-hover:translate-x-1" />
             </TLink>
           </Magnetic>
           <Magnetic>
             <a
-              href={wa(site.whatsapp, "Bonjour, je souhaite réserver à L.M. Résidence.")}
+              href={wa(c.contact.whatsapp, t("Bonjour, je souhaite réserver à L.M. Résidence.", "Hello, I would like to book at L.M. Résidence."))}
               target="_blank"
               rel="noopener"
               className="label inline-flex h-14 items-center gap-3 rounded-full border border-paper/25 px-7 transition-colors duration-500 hover:border-paper"
@@ -39,25 +43,25 @@ export function Footer() {
 
         <div className="mt-[clamp(5rem,10vw,9rem)] grid grid-cols-2 gap-x-6 gap-y-10 border-t border-paper/12 pt-10 md:grid-cols-4">
           <div>
-            <p className="label mb-4 text-paper/45">Adresse</p>
+            <p className="label mb-4 text-paper/45">{t("Adresse", "Address")}</p>
             <address className="not-italic leading-relaxed text-paper/85">
               {site.longName}
               <br />
-              {site.address}
+              {c.contact.address}
               <br />
-              {site.city}, {site.addressHint}
+              {site.addressHint[lang]}
             </address>
           </div>
           <div>
-            <p className="label mb-4 text-paper/45">Nous joindre</p>
+            <p className="label mb-4 text-paper/45">{t("Nous joindre", "Reach us")}</p>
             <ul className="space-y-2 text-paper/85">
-              <li><a className="link-line" href={tel(site.phone)}>{site.phone}</a></li>
-              <li><a className="link-line" href={wa(site.whatsapp)} target="_blank" rel="noopener">WhatsApp</a></li>
-              {site.email && <li><a className="link-line" href={`mailto:${site.email}`}>{site.email}</a></li>}
+              <li><a className="link-line" href={tel(c.contact.phone)}>{c.contact.phone}</a></li>
+              <li><a className="link-line" href={wa(c.contact.whatsapp)} target="_blank" rel="noopener">WhatsApp</a></li>
+              {c.contact.email && <li><a className="link-line" href={`mailto:${c.contact.email}`}>{c.contact.email}</a></li>}
             </ul>
           </div>
           <div>
-            <p className="label mb-4 text-paper/45">La résidence</p>
+            <p className="label mb-4 text-paper/45">{t("La résidence", "The residence")}</p>
             <ul className="space-y-2 text-paper/85">
               {nav.map((l) => (
                 <li key={l.href}><TLink className="link-line" href={l.href}>{l.label}</TLink></li>
@@ -65,11 +69,11 @@ export function Footer() {
             </ul>
           </div>
           <div>
-            <p className="label mb-4 text-paper/45">Suivre</p>
+            <p className="label mb-4 text-paper/45">{t("Suivre", "Follow")}</p>
             <ul className="space-y-2 text-paper/85">
-              {site.facebook && <li><a className="link-line" href={site.facebook} target="_blank" rel="noopener">Facebook</a></li>}
-              {site.instagram && <li><a className="link-line" href={site.instagram} target="_blank" rel="noopener">Instagram</a></li>}
-              <li><TLink className="link-line" href="/politiques">Politiques &amp; conditions</TLink></li>
+              {c.contact.facebook && <li><a className="link-line" href={c.contact.facebook} target="_blank" rel="noopener">Facebook</a></li>}
+              {c.contact.instagram && <li><a className="link-line" href={c.contact.instagram} target="_blank" rel="noopener">Instagram</a></li>}
+              <li><TLink className="link-line" href="/politiques">{t("Politiques & conditions", "Policies & terms")}</TLink></li>
             </ul>
           </div>
         </div>
@@ -77,7 +81,7 @@ export function Footer() {
 
       <div className="shell mt-16 flex flex-wrap items-center justify-between gap-4 border-t border-paper/12 py-6 text-paper/45">
         <p className="label">© {year} {site.longName}</p>
-        <p className="label">Yaoundé · Cameroun</p>
+        <p className="label">{t("Yaoundé · Cameroun", "Yaoundé · Cameroon")}</p>
       </div>
 
       <p aria-hidden className="display pointer-events-none select-none whitespace-nowrap text-center text-[17.4vw] leading-[0.72] text-paper/[0.06] translate-y-[8%]">

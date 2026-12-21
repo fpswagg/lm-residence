@@ -6,6 +6,8 @@ import { gsap, useGSAP, reducedMotion } from "@/components/motion/gsap"
 import { TLink } from "@/components/site/transition"
 import { ArrowIcon } from "@/components/site/icons"
 import { fcfa, type Logement } from "@/lib/logements"
+import { inWords } from "@/lib/i18n"
+import { useContent, useLang, useT } from "@/components/site/lang"
 import { cn } from "@/lib/utils"
 
 /**
@@ -13,6 +15,9 @@ import { cn } from "@/lib/utils"
  * parallaxe latérale. Mobile: les mêmes panneaux, empilés.
  */
 export function Rooms({ rooms, showPrices }: { rooms: Logement[]; showPrices: boolean }) {
+  const t = useT()
+  const lang = useLang()
+  const intro = useContent().textes["Page Logements"]?.texte
   const root = useRef<HTMLElement>(null)
 
   useGSAP(
@@ -79,19 +84,18 @@ export function Rooms({ rooms, showPrices }: { rooms: Logement[]; showPrices: bo
           <p className="label flex items-center gap-4 text-brass-deep">
             <span className="num">02</span>
             <span className="h-px w-10 bg-current opacity-50" />
-            Les logements
+            {t("Les logements", "The rooms")}
           </p>
           <div>
             <h2 id="rooms-title" className="display text-huge mt-10">
-              Quatre <em className="display-italic text-brass-deep">portes</em>
+              <span className="capitalize">{inWords(lang, rooms.length)}</span> <em className="display-italic text-brass-deep">{t("portes", "doors")}</em>
             </h2>
             <p className="mt-8 max-w-[36ch] text-ebony/70">
-              Trois studios de 45 m² avec cuisine et salon, et une chambre. Chacun a son caractère, tous ont
-              la climatisation, le Wi-Fi et Canal+.
+              {intro || t("Chacun a son caractère, tous ont la climatisation, le Wi-Fi et Canal+.", "Each has its own character; all have air conditioning, Wi-Fi and Canal+.")}
             </p>
           </div>
           <p className="label mt-12 hidden items-center gap-3 text-ebony/50 lg:flex">
-            Faites défiler <ArrowIcon className="size-4" />
+            {t("Faites défiler", "Keep scrolling")} <ArrowIcon className="size-4" />
           </p>
         </div>
 
@@ -107,12 +111,12 @@ export function Rooms({ rooms, showPrices }: { rooms: Logement[]; showPrices: bo
               <TLink
                 href={`/logements/${r.slug}`}
                 data-room-main
-                data-cursor="Visiter"
+                data-cursor={t("Visiter", "Visit")}
                 className={cn(
                   "relative mx-[var(--gutter)] mt-10 block aspect-[4/5] overflow-hidden bg-paper-3 lg:m-0 lg:my-[calc(var(--header-h)+3vh)] lg:ml-[4vw] lg:aspect-auto",
                   i % 2 ? "shape-arch" : "rounded-none",
                 )}
-                aria-label={`Visiter ${r.nom}`}
+                aria-label={t(`Visiter ${r.nom}`, `Visit ${r.nom}`)}
                 tabIndex={-1}
               >
                 <Image
@@ -138,7 +142,7 @@ export function Rooms({ rooms, showPrices }: { rooms: Logement[]; showPrices: bo
                 </div>
 
                 <div className="mt-10 lg:mt-0">
-                  <p className="label text-ebony/55">{r.type === "chambre" ? "Chambre" : "Studio"}</p>
+                  <p className="label text-ebony/55">{r.type === "chambre" ? t("Chambre", "Room") : "Studio"}</p>
                   <h3 id={`room-${r.slug}`} data-room-name className="display mt-3 text-[clamp(3rem,7.4vw,8rem)]">
                     <span className="block overflow-hidden"><span className="block">{r.court}</span></span>
                   </h3>
@@ -152,12 +156,12 @@ export function Rooms({ rooms, showPrices }: { rooms: Logement[]; showPrices: bo
                       <dd className="serif-text num mt-1 text-xl">{r.surface}</dd>
                     </div>
                     <div>
-                      <dt className="label text-ebony/50">Pour</dt>
-                      <dd className="serif-text num mt-1 text-xl">{r.capacite} pers.</dd>
+                      <dt className="label text-ebony/50">{t("Pour", "Sleeps")}</dt>
+                      <dd className="serif-text num mt-1 text-xl">{r.capacite} {t("pers.", "guests")}</dd>
                     </div>
                     <div>
-                      <dt className="label text-ebony/50">La nuit</dt>
-                      <dd className="serif-text num mt-1 text-xl">{showPrices ? fcfa(r.prix) : "Sur demande"}</dd>
+                      <dt className="label text-ebony/50">{t("La nuit", "Per night")}</dt>
+                      <dd className="serif-text num mt-1 text-xl">{showPrices ? fcfa(r.prix) : t("Sur demande", "On request")}</dd>
                     </div>
                   </dl>
                   <div className="mt-6 flex flex-wrap items-center justify-between gap-4">
@@ -167,7 +171,7 @@ export function Rooms({ rooms, showPrices }: { rooms: Logement[]; showPrices: bo
                       ))}
                     </ul>
                     <TLink href={`/logements/${r.slug}`} className="label group inline-flex items-center gap-3">
-                      <span className="link-line">Découvrir</span>
+                      <span className="link-line">{t("Découvrir", "Discover")}</span>
                       <ArrowIcon className="size-4 transition-transform duration-500 group-hover:translate-x-1" />
                     </TLink>
                   </div>

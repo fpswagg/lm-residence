@@ -1,13 +1,14 @@
-import data from "@/data/logements.json"
-import { photo, type Photo } from "./photos"
+import type { Photo } from "./photos"
+export { fcfa } from "./i18n"
 
+/** Un logement tel que les pages l'affichent (lu dans SSS par lib/content.ts, dans la langue de la page). */
 export interface Logement {
-  id: number
+  id: string
   slug: string
   nom: string
   /** Le nom sans « Studio » / « Chambre ». */
   court: string
-  type: string
+  type: "studio" | "chambre"
   description: string
   accroche: string
   capacite: number
@@ -18,25 +19,3 @@ export interface Logement {
   highlights: string[]
   photos: Photo[]
 }
-
-export const logements: Logement[] = data.map((l) => ({
-  id: l.id,
-  slug: l.slug,
-  nom: l.nom,
-  court: l.nom.replace(/^(Studio|Chambre)\s+/i, ""),
-  type: l.type,
-  description: l.description,
-  accroche: l.accroche,
-  capacite: l.capacite,
-  surface: l.surface.replace("m²", " m²"),
-  prix: l.prix,
-  devise: l.devise,
-  equipements: l.equipements.map((e) => e.replace(/^Trés/, "Très")),
-  highlights: l.highlights,
-  photos: l.photos.map(photo),
-}))
-
-export const logement = (slug: string) => logements.find((l) => l.slug === slug)
-
-export const fcfa = (n: number) => `${n.toLocaleString("fr-FR").replace(/ | /g, " ")} FCFA`
-export const minPrice = Math.min(...logements.map((l) => l.prix))
