@@ -1,5 +1,6 @@
 import { saveTexte } from "../actions"
 import { ActionForm, Champ, inputClass } from "@/components/dashboard/form"
+import { Anglais } from "@/components/dashboard/forms"
 import { Titre, Vide } from "@/components/dashboard/ui"
 import { dashBloc, requireDash, str, type Entree } from "@/lib/dashboard"
 
@@ -32,6 +33,11 @@ function Texte({ e, lectureSeule }: { e: Entree; lectureSeule: boolean }) {
             <Champ label="Sous-titre"><input name="sousTitre" defaultValue={str(d.sousTitre)} className={inputClass} /></Champ>
           </div>
           <Champ label="Texte"><textarea name="texte" rows={4} defaultValue={str(d.texte)} className={inputClass} /></Champ>
+          <Anglais>
+            <Champ label="Titre en anglais"><input name="titreEn" defaultValue={str(d.titreEn)} className={inputClass} /></Champ>
+            <Champ label="Sous-titre en anglais"><input name="sousTitreEn" defaultValue={str(d.sousTitreEn)} className={inputClass} /></Champ>
+            <Champ label="Texte en anglais"><textarea name="texteEn" rows={4} defaultValue={str(d.texteEn)} className={inputClass} /></Champ>
+          </Anglais>
         </ActionForm>
       </div>
     </details>

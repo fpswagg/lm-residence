@@ -42,6 +42,27 @@ function photosDu(fd: FormData): Photo[] {
 
 // ── Logements ────────────────────────────────────────────────────────────────
 
+
+/** Adds the English fields a block is missing (SSS keeps only the fields a block defines). */
+const CHAMPS_EN: Record<string, { key: string; label: string; type: "text" | "longtext" }> = {
+  titreEn: { key: "titreEn", label: "Titre EN", type: "text" },
+  sousTitreEn: { key: "sousTitreEn", label: "Sous-titre EN", type: "text" },
+  texteEn: { key: "texteEn", label: "Texte EN", type: "longtext" },
+  descriptionEn: { key: "descriptionEn", label: "Description EN", type: "longtext" },
+}
+async function assureChamps(ctx: Awaited<ReturnType<typeof actionDash>>, blocId: string, fields: Raw[], keys: string[]) {
+  const manquants = keys.filter((k) => !fields.some((f) => f.key === k || f.label === CHAMPS_EN[k]!.label)).map((k) => CHAMPS_EN[k]!)
+  if (!manquants.length || fields.length + manquants.length > 20) return
+  const raw = await api(ctx, "/custom-blocks")
+  const all: Raw[] = Array.isArray(raw) ? raw : raw?.data ?? raw?.blocks ?? []
+  const b = all.find((x) => x.id === blocId)
+  if (!b) return
+  const { id: _i, businessId: _b, storeId: _s, createdAt: _c, updatedAt: _u, entries: _e, _count: _n, ...core } = b
+  await api(ctx, `/custom-blocks/${blocId}`, { method: "PUT", body: { ...core, fields: [...(b.fields ?? []), ...manquants] } })
+}
+/** The key a block uses for a field: its own key when the label exists, else ours. */
+const cle = (fields: Raw[], k: string) => String(fields.find((f) => f.label === CHAMPS_EN[k]!.label)?.key ?? k)
+
 export async function saveLogement(_prev: FormState, fd: FormData): Promise<FormState> {
   let cree = false
   try {
@@ -62,7 +83,7 @@ export async function saveLogement(_prev: FormState, fd: FormData): Promise<Form
       ? ordreSaisi
       : avant?.ordre ?? Math.max(0, ...(await dashLogements(ctx)).map((l) => l.ordre)) + 1
 
-    const metadata: Raw = { ...(avant?.meta ?? {}), ordre, surface: field(fd, "surface").slice(0, 40), equipements: field(fd, "equipements").slice(0, 1000) }
+    const metadata: Raw = { ...(avant?.meta ?? {}), ordre, surface: field(fd, "surface").slice(0, 40), equipements: field(fd, "equipements").slice(0, 1000), accroche: field(fd, "accroche").slice(0, 300), name_en: field(fd, "nomEn").slice(0, 160), accroche_en: field(fd, "accrocheEn").slice(0, 300), description_en: field(fd, "descriptionEn").slice(0, 4000), equipements_en: field(fd, "equipementsEn").slice(0, 1000) }
     if (Number.isFinite(capacite)) metadata.capacite = capacite
     else delete metadata.capacite
 
@@ -137,7 +158,7 @@ export async function saveService(_prev: FormState, fd: FormData): Promise<FormS
       // On the site, the details are the second paragraph of the description.
       description: [field(fd, "description"), field(fd, "details")].filter(Boolean).join("\n\n").slice(0, 4000),
     }
-    const metadata: Raw = { ...(avant?.meta ?? {}), ordre, periode: field(fd, "periode").slice(0, 40) }
+    const metadata: Raw = { ...(avant?.meta ?? {}), ordre, periode: field(fd, "periode").slice(0, 40), name_en: field(fd, "nomEn").slice(0, 160), periode_en: field(fd, "periodeEn").slice(0, 40), description_en: [field(fd, "descriptionEn"), field(fd, "detailsEn")].filter(Boolean).join("\n\n").slice(0, 4000) }
     if (avant) await api(ctx, `/sasto/service/${encodeURIComponent(avant.id)}`, { method: "PATCH", body: { name: nom, data, metadata } })
     else {
       await api(ctx, "/sasto/service", { method: "POST", body: { name: nom, data, metadata } })
@@ -193,8 +214,11 @@ export async function savePhotoGalerie(_prev: FormState, fd: FormData): Promise<
     const avant = bloc.entrees.find((e) => e.id === id)
     if (id && !avant) return { error: "Cette photo n'existe plus." }
     const position = nombre(field(fd, "position"))
+    await assureChamps(ctx, bloc.id, bloc.fields, ["titreEn", "descriptionEn"])
     const data = {
       ...(avant?.data ?? {}),
+      [cle(bloc.fields, "titreEn")]: field(fd, "titreEn").slice(0, 160),
+      [cle(bloc.fields, "descriptionEn")]: field(fd, "descriptionEn").slice(0, 500),
       titre,
       photo: photo.url,
       description: field(fd, "description").slice(0, 500),
@@ -240,7 +264,16 @@ export async function saveTexte(_prev: FormState, fd: FormData): Promise<FormSta
     const bloc = await dashBloc(ctx, "textes")
     const avant = bloc?.entrees.find((e) => e.id === field(fd, "id"))
     if (!bloc || !avant) return { error: "Ce texte n'existe plus." }
-    const data = { ...avant.data, titre: field(fd, "titre"), sousTitre: field(fd, "sousTitre"), texte: field(fd, "texte") }
+    await assureChamps(ctx, bloc.id, bloc.fields, ["titreEn", "sousTitreEn", "texteEn"])
+    const data = {
+      ...avant.data,
+      titre: field(fd, "titre"),
+      sousTitre: field(fd, "sousTitre"),
+      texte: field(fd, "texte"),
+      [cle(bloc.fields, "titreEn")]: field(fd, "titreEn"),
+      [cle(bloc.fields, "sousTitreEn")]: field(fd, "sousTitreEn"),
+      [cle(bloc.fields, "texteEn")]: field(fd, "texteEn"),
+    }
     await api(ctx, `/custom-blocks/${bloc.id}/entries/${encodeURIComponent(avant.id)}`, { method: "PATCH", body: { data } })
     miseAJour()
     return fait("Enregistré. Le site est à jour.")
@@ -262,7 +295,14 @@ export async function saveRegle(_prev: FormState, fd: FormData): Promise<FormSta
     if (!titre || !texte) return { error: "Indique un titre et au moins une consigne." }
     const avant = bloc.entrees.find((e) => e.id === id)
     if (id && !avant) return { error: "Cette règle n'existe plus." }
-    const data = { ...(avant?.data ?? { position: bloc.entrees.length + 1 }), titre, texte }
+    await assureChamps(ctx, bloc.id, bloc.fields, ["titreEn", "texteEn"])
+    const data = {
+      ...(avant?.data ?? { position: bloc.entrees.length + 1 }),
+      titre,
+      texte,
+      [cle(bloc.fields, "titreEn")]: field(fd, "titreEn").slice(0, 160),
+      [cle(bloc.fields, "texteEn")]: field(fd, "texteEn").slice(0, 4000),
+    }
     if (avant) await api(ctx, `/custom-blocks/${bloc.id}/entries/${encodeURIComponent(avant.id)}`, { method: "PATCH", body: { data } })
     else await api(ctx, `/custom-blocks/${bloc.id}/entries`, { method: "POST", body: { data } })
     miseAJour()
