@@ -94,7 +94,7 @@ export default async function RootLayout({ children, params }: { children: React
         <JsonLd data={businessSchema(c)} />
       </head>
       <body>
-        <LangProvider lang={lang} content={{ ...c, galerie: [], services: [], histoire: [], valeurs: [] }}>
+        <LangProvider lang={lang} content={{ contact: c.contact }}>
           <MotionProvider>
             <TransitionProvider>
               <a

@@ -1,4 +1,4 @@
-import Image from "next/image"
+import { Img } from "@/components/kit/img"
 import { SplitReveal } from "@/components/motion/split-reveal"
 import type { Photo } from "@/lib/photos"
 import { inWords, pick, type Lang } from "@/lib/i18n"
@@ -6,7 +6,7 @@ import { inWords, pick, type Lang } from "@/lib/i18n"
 function Pill({ photo, className = "" }: { photo: Photo; className?: string }) {
   return (
     <span className={`relative mx-[0.12em] inline-block h-[0.78em] w-[1.7em] translate-y-[0.08em] overflow-hidden rounded-full align-baseline ${className}`}>
-      <Image src={photo.src} alt="" fill sizes="160px" className="object-cover" style={{ objectPosition: photo.position }} />
+      <Img src={photo.src} alt="" fill sizes="160px" className="object-cover" style={{ objectPosition: photo.position }} />
     </span>
   )
 }

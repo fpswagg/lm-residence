@@ -1,17 +1,27 @@
 "use client"
 
-import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from "react"
+import { useEffect, useRef, useSyncExternalStore, type ReactNode } from "react"
 import type Lenis from "lenis"
 import { usePathname } from "next/navigation"
 import { loadMotion, motionNow, reducedMotion } from "./gsap"
 
-const LenisContext = createContext<Lenis | null>(null)
-export const useLenis = () => useContext(LenisContext)
+/* Lenis lives in a small store, not in a context: a context value changing after load would
+ * reach every Suspense boundary still waiting to hydrate (components/site/defer.tsx), and React
+ * would drop their server HTML. Only the components that read it re-render. */
+let current: Lenis | null = null
+const subs = new Set<() => void>()
+function setLenis(l: Lenis | null) {
+  current = l
+  subs.forEach((f) => f())
+}
+const subscribe = (f: () => void) => (subs.add(f), () => void subs.delete(f))
+/** Lenis now (for event handlers and effects). */
+export const getLenis = () => current
+export const useLenis = () => useSyncExternalStore(subscribe, getLenis, () => null)
 
 /** Défilement lissé (Lenis) branché sur le ticker GSAP et ScrollTrigger. Coupé si l'utilisateur
  *  préfère moins d'animations ou sur un appareil faible. */
 export function MotionProvider({ children }: { children: ReactNode }) {
-  const [lenis, setLenis] = useState<Lenis | null>(null)
   const pathname = usePathname()
   const first = useRef(true)
 
@@ -50,12 +60,13 @@ export function MotionProvider({ children }: { children: ReactNode }) {
       return
     }
     const hash = window.location.hash
+    const lenis = getLenis()
     if (!hash) {
       lenis ? lenis.scrollTo(0, { immediate: true, force: true }) : window.scrollTo(0, 0)
     }
     const t = setTimeout(() => motionNow()?.ScrollTrigger.refresh(), 120)
     return () => clearTimeout(t)
-  }, [pathname, lenis])
+  }, [pathname])
 
   useEffect(() => {
     const onLoad = () => motionNow()?.ScrollTrigger.refresh()
@@ -64,5 +75,5 @@ export function MotionProvider({ children }: { children: ReactNode }) {
     return () => window.removeEventListener("load", onLoad)
   }, [])
 
-  return <LenisContext.Provider value={lenis}>{children}</LenisContext.Provider>
+  return children
 }

@@ -410,9 +410,11 @@ html.js:not(.seen) .preloader {
 }
 
 /* Téléphone: les sections hors écran ne sont mises en page qu'en approchant (moins de travail
-   au chargement). Rien n'y est épinglé sur téléphone, sauf le hero (premier enfant, exclu). */
+   au chargement). Rien n'y est épinglé sur téléphone, sauf le hero (premier enfant, exclu).
+   [data-defer] (hydratation différée) est en display: contents: la règle va à son contenu. */
 @media (max-width: 767px) {
-  main > :not(:first-child),
+  main > :not(:first-child, [data-defer]),
+  main > [data-defer]:not(:first-child) > *,
   body > footer {
     content-visibility: auto;
     contain-intrinsic-size: auto 900px;

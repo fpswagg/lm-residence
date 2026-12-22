@@ -17,7 +17,7 @@ import {
 } from "react"
 import { motionNow, reducedMotion } from "@/components/motion/gsap"
 import { closeGate, openGate } from "@/lib/gate"
-import { useLenis } from "@/components/motion/motion-provider"
+import { getLenis } from "@/components/motion/motion-provider"
 
 const NAMES: Record<string, [string, string]> = {
   "/": ["Accueil", "Home"],
@@ -43,7 +43,6 @@ const TransitionContext = createContext<Navigate | null>(null)
 export function TransitionProvider({ children }: { children: ReactNode }) {
   const router = useRouter()
   const pathname = usePathname()
-  const lenis = useLenis()
   const curtain = useRef<HTMLDivElement>(null)
   const label = useRef<HTMLSpanElement>(null)
   const pending = useRef<string | null>(null)
@@ -62,7 +61,7 @@ export function TransitionProvider({ children }: { children: ReactNode }) {
       busy.current = true
       pending.current = target.pathname
       closeGate()
-      lenis?.stop()
+      getLenis()?.stop()
       if (label.current) label.current.textContent = nameOf(target.pathname)
       const el = curtain.current
       gsap.killTweensOf(el)
@@ -72,7 +71,7 @@ export function TransitionProvider({ children }: { children: ReactNode }) {
         .to(el, { yPercent: 0, borderTopLeftRadius: "0% 0vh", borderTopRightRadius: "0% 0vh", duration: 0.85, ease: "door" })
         .fromTo(label.current, { yPercent: 110 }, { yPercent: 0, duration: 0.7 }, "-=0.45")
     },
-    [router, lenis],
+    [router],
   )
 
   // La nouvelle page est montée sous le rideau: on le retire.
@@ -80,7 +79,7 @@ export function TransitionProvider({ children }: { children: ReactNode }) {
     if (!busy.current || pending.current !== pathname) return
     const { gsap } = motionNow()!
     const el = curtain.current!
-    lenis?.start()
+    getLenis()?.start()
     gsap
       .timeline({
         delay: 0.1,
@@ -93,7 +92,7 @@ export function TransitionProvider({ children }: { children: ReactNode }) {
       .to(el, { yPercent: -100, borderBottomLeftRadius: "50% 18vh", borderBottomRightRadius: "50% 18vh", duration: 0.9, ease: "door" }, "-=0.15")
       .add(openGate, "-=0.55")
       .set(el, { borderBottomLeftRadius: 0, borderBottomRightRadius: 0 })
-  }, [pathname, lenis])
+  }, [pathname])
 
   return (
     <TransitionContext.Provider value={navigate}>

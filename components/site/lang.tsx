@@ -2,13 +2,15 @@
 
 import { createContext, useContext, type ReactNode } from "react"
 import { pick, type Lang } from "@/lib/i18n"
-import type { Content } from "@/lib/content"
+import type { Contact } from "@/lib/content"
 
-type Ctx = { lang: Lang; c: Content }
+/** Only what client components need: the rest stays on the server (it weighed ~100 kB per page). */
+export type ClientContent = { contact: Contact }
+type Ctx = { lang: Lang; c: ClientContent }
 const LangContext = createContext<Ctx | null>(null)
 
 /** La langue de la page et le contenu SSS déjà traduit, pour les composants client. */
-export function LangProvider({ lang, content, children }: { lang: Lang; content: Content; children: ReactNode }) {
+export function LangProvider({ lang, content, children }: { lang: Lang; content: ClientContent; children: ReactNode }) {
   return <LangContext.Provider value={{ lang, c: content }}>{children}</LangContext.Provider>
 }
 

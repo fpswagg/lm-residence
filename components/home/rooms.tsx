@@ -1,83 +1,20 @@
-"use client"
-
-import Image from "next/image"
-import { useRef } from "react"
-import { useLazyGSAP, reducedMotion } from "@/components/motion/gsap"
+import { RoomsScene } from "./scene/rooms"
+import { Img } from "@/components/kit/img"
 import { TLink } from "@/components/site/transition"
 import { ArrowIcon } from "@/components/site/icons"
 import { fcfa, type Logement } from "@/lib/logements"
-import { inWords } from "@/lib/i18n"
-import { useContent, useLang, useT } from "@/components/site/lang"
+import { inWords, pick, type Lang } from "@/lib/i18n"
 import { cn } from "@/lib/utils"
 
 /**
  * Les quatre logements. Bureau: défilement horizontal épinglé, une « porte » par écran, photos en
  * parallaxe latérale. Mobile: les mêmes panneaux, empilés.
  */
-export function Rooms({ rooms, showPrices }: { rooms: Logement[]; showPrices: boolean }) {
-  const t = useT()
-  const lang = useLang()
-  const intro = useContent().textes["Page Logements"]?.texte
-  const root = useRef<HTMLElement>(null)
-
-  useLazyGSAP(
-    ({ gsap }) => {
-      if (reducedMotion()) return
-      const q = gsap.utils.selector(root)
-      const mm = gsap.matchMedia()
-      mm.add("(min-width: 1024px)", () => {
-        const track = q("[data-rooms-track]")[0] as HTMLElement
-        const distance = () => track.scrollWidth - window.innerWidth
-        const scroll = gsap.to(track, {
-          x: () => -distance(),
-          ease: "none",
-          scrollTrigger: {
-            trigger: root.current,
-            start: "top top",
-            end: () => `+=${distance()}`,
-            scrub: 0.8,
-            pin: true,
-            anticipatePin: 1,
-            invalidateOnRefresh: true,
-          },
-        })
-        gsap.to(q("[data-rooms-bar]"), {
-          scaleX: 1,
-          ease: "none",
-          scrollTrigger: { trigger: root.current, start: "top top", end: () => `+=${distance()}`, scrub: true },
-        })
-        for (const panel of q("[data-room]")) {
-          const main = panel.querySelector("[data-room-main] img")
-          const small = panel.querySelector("[data-room-small]")
-          const st = { trigger: panel, containerAnimation: scroll, start: "left right", end: "right left", scrub: true }
-          if (main) gsap.fromTo(main, { xPercent: -8 }, { xPercent: 8, ease: "none", scrollTrigger: st })
-          if (small) gsap.fromTo(small, { xPercent: 30 }, { xPercent: -30, ease: "none", scrollTrigger: st })
-          gsap.from(panel.querySelectorAll("[data-room-name] > span > span"), {
-            yPercent: 105,
-            duration: 1.2,
-            stagger: 0.06,
-            scrollTrigger: { trigger: panel, containerAnimation: scroll, start: "left 70%", once: true },
-          })
-        }
-      })
-      mm.add("(max-width: 1023px)", () => {
-        for (const panel of q("[data-room]")) {
-          gsap.from(panel.querySelectorAll("[data-room-name] > span > span"), {
-            yPercent: 105,
-            duration: 1.2,
-            scrollTrigger: { trigger: panel, start: "top 75%", once: true },
-          })
-          const img = panel.querySelector("[data-room-main]")
-          if (img) gsap.fromTo(img, { clipPath: "inset(18% 10% 0% 10%)" }, { clipPath: "inset(0% 0% 0% 0%)", ease: "none", scrollTrigger: { trigger: img, start: "top 95%", end: "top 35%", scrub: true } })
-        }
-      })
-      return () => mm.revert()
-    },
-    { scope: root },
-  )
+export function Rooms({ lang, rooms, intro, showPrices }: { lang: Lang; rooms: Logement[]; intro?: string; showPrices: boolean }) {
+  const t = pick(lang)
 
   return (
-    <section ref={root} id="logements" data-theme="light" className="relative overflow-hidden bg-paper-2" aria-labelledby="rooms-title">
+    <RoomsScene id="logements" data-theme="light" className="relative overflow-hidden bg-paper-2" aria-labelledby="rooms-title">
       <div data-rooms-track className="flex flex-col lg:h-[100svh] lg:w-max lg:flex-row lg:items-stretch">
         {/* Intro */}
         <div className="shell flex flex-col justify-between py-24 lg:w-[38vw] lg:py-[calc(var(--header-h)+6vh)] lg:pr-0">
@@ -119,7 +56,7 @@ export function Rooms({ rooms, showPrices }: { rooms: Logement[]; showPrices: bo
                 aria-label={t(`Visiter ${r.nom}`, `Visit ${r.nom}`)}
                 tabIndex={-1}
               >
-                <Image
+                <Img
                   src={main.src}
                   alt={main.alt}
                   fill
@@ -136,7 +73,7 @@ export function Rooms({ rooms, showPrices }: { rooms: Logement[]; showPrices: bo
                   <span className="display num text-big text-brass-deep/90">{String(i + 1).padStart(2, "0")}</span>
                   {small && (
                     <div data-room-small className="relative hidden aspect-[3/4] w-[min(13vw,12rem)] overflow-hidden rounded-full lg:block">
-                      <Image src={small.src} alt={small.alt} fill sizes="200px" className="object-cover" style={{ objectPosition: small.position }} />
+                      <Img src={small.src} alt={small.alt} fill sizes="200px" className="object-cover" style={{ objectPosition: small.position }} />
                     </div>
                   )}
                 </div>
@@ -184,6 +121,6 @@ export function Rooms({ rooms, showPrices }: { rooms: Logement[]; showPrices: bo
       <div aria-hidden className="absolute inset-x-[var(--gutter)] bottom-6 hidden h-px bg-ebony/10 lg:block">
         <div data-rooms-bar className="h-full origin-left scale-x-0 bg-ebony" />
       </div>
-    </section>
+    </RoomsScene>
   )
 }

@@ -11,7 +11,7 @@ import { Choice, Field, Honeypot, TextArea } from "@/components/kit/field"
 import { Button, Tag } from "@/components/kit/button"
 import { Progress, pad } from "@/components/kit/controls"
 import { Sent, SendError } from "@/components/kit/form-status"
-import { fcfa } from "@/lib/logements"
+import { fcfa, type Logement } from "@/lib/logements"
 import { useContent, useLang } from "@/components/site/lang"
 import { pick } from "@/lib/i18n"
 import { reservationSchema, fieldErrors } from "@/lib/schemas"
@@ -21,11 +21,10 @@ import { cn } from "@/lib/utils"
 const iso = (d?: Date) => (d ? format(d, "yyyy-MM-dd") : "")
 
 /** Réservation en quatre temps: dates → logement → coordonnées → récapitulatif. */
-export function ReservationFlow() {
+export function ReservationFlow({ logements, paiement, annulation }: { logements: Logement[]; paiement?: string; annulation?: string }) {
   const lang = useLang()
   const t = pick(lang)
   const c = useContent()
-  const logements = c.logements
   const STEPS = [t("Dates", "Dates"), t("Logement", "Room"), t("Coordonnées", "Your details"), t("Récapitulatif", "Summary")]
   const params = useSearchParams()
   const pre = params.get("logement") ?? ""
@@ -68,8 +67,6 @@ export function ReservationFlow() {
     for (let d = range.from; isBefore(d, range.to); d = addDays(d, 1)) if (set.has(iso(d))) return false
     return true
   }
-  const paiement = c.policies.find((x) => x.id === "paiement")?.meta
-  const annulation = c.policies.find((x) => x.id === "annulation")?.meta
   const panel = useRef<HTMLDivElement>(null)
   const top = useRef<HTMLDivElement>(null)
   const dir = useRef(1)

@@ -1,4 +1,4 @@
-import { housePhoto } from "@/lib/content"
+import { getContent, housePhoto } from "@/lib/content"
 import type { Metadata } from "next"
 import { Suspense } from "react"
 import { PageHead } from "@/components/kit/page-head"
@@ -22,6 +22,8 @@ export async function generateMetadata({ params }: P): Promise<Metadata> {
 export default async function ReservationPage({ params }: P) {
   const { lang } = await params
   const t = pick(lang)
+  const c = await getContent(lang)
+  const meta = (id: string) => c.policies.find((x) => x.id === id)?.meta
   return (
     <>
       <PageHead
@@ -40,7 +42,7 @@ export default async function ReservationPage({ params }: P) {
         <div className="shell">
           <div className="mx-auto max-w-5xl">
             <Suspense fallback={<div className="min-h-[40rem]" />}>
-              <ReservationFlow />
+              <ReservationFlow logements={c.logements} paiement={meta("paiement")} annulation={meta("annulation")} />
             </Suspense>
           </div>
         </div>

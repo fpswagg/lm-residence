@@ -6,6 +6,7 @@ import { Rooms } from "@/components/home/rooms"
 import { Journee } from "@/components/home/journee"
 import { GaleriePreview } from "@/components/home/galerie-preview"
 import { Adresse } from "@/components/home/adresse"
+import { Defer } from "@/components/site/defer"
 import { fcfa } from "@/lib/logements"
 import { showPrices } from "@/lib/site"
 import { getContent, housePhoto } from "@/lib/content"
@@ -27,7 +28,7 @@ export default async function Home({ params }: P) {
   const sv = (i: number, fr: string, en: string) => c.services[i]?.nom ?? t(fr, en)
   return (
     <>
-      <Hero photo={housePhoto(lang, "salle-a-manger-ac")} />
+      <Hero lang={lang} rooms={c.logements} photo={housePhoto(lang, "salle-a-manger-ac")} />
       <Manifesto
         lang={lang}
         doors={c.logements.length}
@@ -53,17 +54,26 @@ export default async function Home({ params }: P) {
           sv(2, "Blanchisserie", "Laundry"),
         ]}
       />
-      <Rooms rooms={c.logements} showPrices={showPrices} />
-      <Journee
-        moments={[
-          { time: "07:00", title: t("Le petit-déjeuner", "Breakfast"), text: t("Le chef de la maison prépare le repas du matin, servi chez vous ou à la table commune.", "The house chef makes breakfast, served in your room or at the shared table."), photo: housePhoto(lang, "table-jp") },
-          { time: "11:00", title: t("Le chauffeur", "The driver"), text: t("Un véhicule avec chauffeur pour vos rendez-vous, vos courses ou l’aéroport.", "A car with a driver for your meetings, your shopping or the airport."), photo: housePhoto(lang, "facade-2") },
-          { time: "18:00", title: t("Le linge", "Laundry"), text: t("Blanchisserie et entretien: vous rentrez, la chambre est faite, le linge est plié.", "Laundry and housekeeping: you come back, the room is done, your clothes are folded."), photo: housePhoto(lang, "chambre-marie") },
-          { time: "23:00", title: t("La veille", "Night watch"), text: t("Les agents de DAK Sécurité gardent la maison jour et nuit. Dormez tranquille.", "DAK Security guards watch the house day and night. Sleep well."), photo: housePhoto(lang, "applique") },
-        ]}
-      />
-      <GaleriePreview lang={lang} photos={[housePhoto(lang, "escalier"), housePhoto(lang, "sculptures"), housePhoto(lang, "salon-jp"), housePhoto(lang, "comptoir"), housePhoto(lang, "palmier")]} />
-      <Adresse lang={lang} address={c.contact.address} photo={housePhoto(lang, "facade")} />
+      <Defer>
+        <Rooms lang={lang} rooms={c.logements} intro={c.textes["Page Logements"]?.texte} showPrices={showPrices} />
+      </Defer>
+      <Defer>
+        <Journee
+          lang={lang}
+          moments={[
+            { time: "07:00", title: t("Le petit-déjeuner", "Breakfast"), text: t("Le chef de la maison prépare le repas du matin, servi chez vous ou à la table commune.", "The house chef makes breakfast, served in your room or at the shared table."), photo: housePhoto(lang, "table-jp") },
+            { time: "11:00", title: t("Le chauffeur", "The driver"), text: t("Un véhicule avec chauffeur pour vos rendez-vous, vos courses ou l’aéroport.", "A car with a driver for your meetings, your shopping or the airport."), photo: housePhoto(lang, "facade-2") },
+            { time: "18:00", title: t("Le linge", "Laundry"), text: t("Blanchisserie et entretien: vous rentrez, la chambre est faite, le linge est plié.", "Laundry and housekeeping: you come back, the room is done, your clothes are folded."), photo: housePhoto(lang, "chambre-marie") },
+            { time: "23:00", title: t("La veille", "Night watch"), text: t("Les agents de DAK Sécurité gardent la maison jour et nuit. Dormez tranquille.", "DAK Security guards watch the house day and night. Sleep well."), photo: housePhoto(lang, "applique") },
+          ]}
+        />
+      </Defer>
+      <Defer>
+        <GaleriePreview lang={lang} photos={[housePhoto(lang, "escalier"), housePhoto(lang, "sculptures"), housePhoto(lang, "salon-jp"), housePhoto(lang, "comptoir"), housePhoto(lang, "palmier")]} />
+      </Defer>
+      <Defer>
+        <Adresse lang={lang} address={c.contact.address} photo={housePhoto(lang, "facade")} />
+      </Defer>
     </>
   )
 }

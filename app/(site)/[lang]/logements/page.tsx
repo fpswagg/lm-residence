@@ -1,6 +1,7 @@
 import type { Metadata } from "next"
 import { PageHead } from "@/components/kit/page-head"
 import { Slideshow } from "@/components/kit/slideshow"
+import { Defer } from "@/components/site/defer"
 import { Button, Tag } from "@/components/kit/button"
 import { SplitReveal } from "@/components/motion/split-reveal"
 import { fcfa } from "@/lib/logements"
@@ -69,13 +70,15 @@ export default async function LogementsPage({ params }: P) {
           >
             <div className="shell grid-12 gap-y-14">
               <div className={cn("col-span-12 lg:col-span-7", dark && "lg:order-2 lg:col-start-6")}>
-                <Slideshow
-                  photos={l.photos}
-                  label={l.nom}
-                  tone={dark ? "light" : "dark"}
-                  sizes="(min-width:1024px) 56vw, 92vw"
-                  frameClassName={cn("aspect-[4/5] sm:aspect-[4/3]", i % 2 === 0 ? "" : "lg:aspect-[5/4]")}
-                />
+                <Defer>
+                  <Slideshow
+                    photos={l.photos}
+                    label={l.nom}
+                    tone={dark ? "light" : "dark"}
+                    sizes="(min-width:1024px) 56vw, 92vw"
+                    frameClassName={cn("aspect-[4/5] sm:aspect-[4/3]", i % 2 === 0 ? "" : "lg:aspect-[5/4]")}
+                  />
+                </Defer>
               </div>
 
               <div className={cn("col-span-12 flex flex-col lg:col-span-4", dark ? "lg:order-1 lg:col-start-1" : "lg:col-start-9")}>
