@@ -27,11 +27,11 @@ export function Manifesto({ pills, stats, lang, doors }: { pills: [Photo, Photo,
           by="words"
           className="col-span-12 serif-text text-[clamp(1.9rem,4.3vw,4.4rem)] leading-[1.08] tracking-[-0.02em] md:col-span-9"
         >
-          {t("Ici, ni hall d’hôtel ni couloirs sans fin. Une maison", "No hotel lobby, no endless corridors. A house")}
+          {t("Ni hall d’hôtel, ni couloirs sans fin. Ici, votre maison", "No hotel lobby, no endless corridors. Here, your home")}
           <Pill photo={pills[0]} />
-          {t(`à Yaoundé, ${inWords(lang, doors)} portes, et des gens qui vous appellent par votre nom. Le chef prépare le petit-déjeuner`, `in Yaoundé, ${inWords(lang, doors)} doors, and people who call you by your name. The chef makes breakfast`)}
+          {t(`à Yaoundé : ${inWords(lang, doors)} portes, et des gens qui vous appellent par votre nom. Le chef vous prépare le petit-déjeuner`, `in Yaoundé: ${inWords(lang, doors)} doors, and people who call you by your name. The chef makes you breakfast`)}
           <Pill photo={pills[1]} />
-          {t(", le chauffeur attend en bas, et la nuit, la maison veille", ", the driver waits downstairs, and at night the house keeps watch")}
+          {t(", le chauffeur vous attend en bas, et la nuit, la maison veille", ", the driver waits for you downstairs, and at night the house keeps watch")}
           <Pill photo={pills[2]} />.
         </SplitReveal>
 
