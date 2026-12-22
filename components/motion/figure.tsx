@@ -1,7 +1,7 @@
 "use client"
 
 import Image from "next/image"
-import { useRef } from "react"
+import { useEffect, useRef } from "react"
 import { useLazyGSAP, reducedMotion, phone } from "./gsap"
 import { whenOpen } from "@/lib/gate"
 import type { Photo } from "@/lib/photos"
@@ -53,6 +53,17 @@ export function Figure({ photo, className, imgClassName, sizes, priority, reveal
     },
     { scope: ref, eager: reveal === "gate" && "desktop" },
   )
+  // Before GSAP (phones: first touch), put the photo where its parallax would start from this
+  // scroll position, so nothing jumps when GSAP takes over.
+  useEffect(() => {
+    if (!parallax || reducedMotion()) return
+    const box = ref.current!
+    const img = box.querySelector("img")!
+    if (img.style.transform) return
+    const r = box.getBoundingClientRect()
+    const p = Math.min(1, Math.max(0, (innerHeight - r.top) / (innerHeight + r.height)))
+    img.style.transform = `translate(0%, ${-parallax / 2 + parallax * p}%)`
+  }, [parallax])
   return (
     <div ref={ref} className={cn("relative overflow-hidden bg-paper-3", className)} data-cursor={cursor} data-gate-reveal={reveal === "gate" ? "" : undefined}>
       <Image

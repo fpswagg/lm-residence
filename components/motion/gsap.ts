@@ -85,14 +85,15 @@ function boot() {
     pump(undefined, true)
   }
   evs.forEach((e) => addEventListener(e, onGesture, { passive: true }))
-  // Phones: nothing on screen waits for GSAP (entrances are CSS), so it comes a little later,
-  // once the page has settled, or at the first gesture.
+  // Phones: nothing on screen waits for GSAP (entrances are CSS) and every scroll animation
+  // starts with a touch, so GSAP comes at the first gesture only, never during the load.
+  if (phone()) return
   const ready = () =>
     setTimeout(() => {
       loaded = true
       void loadMotion()
       schedule()
-    }, phone() ? 2500 : 300)
+    }, 300)
   if (document.readyState === "complete") ready()
   else addEventListener("load", ready, { once: true })
 }

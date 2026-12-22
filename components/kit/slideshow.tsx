@@ -7,6 +7,7 @@ import { ArrowButton, Counter, ExpandIcon, Progress, Thumbs } from "./controls"
 import dynamic from "next/dynamic"
 import { roomLabel, type Photo } from "@/lib/photos"
 import { cn } from "@/lib/utils"
+import { phone } from "@/components/motion/env"
 import { useLang } from "@/components/site/lang"
 import { pick } from "@/lib/i18n"
 
@@ -41,8 +42,15 @@ export function Slideshow({ photos, label, className, frameClassName = "aspect-[
   const [seen, setSeen] = useState(() => new Set([0, 1, photos.length - 1]))
 
   // Plein écran prêt avant le premier clic, sans peser sur le chargement.
+  // Phones: at the first touch instead, so nothing heavy runs while the page loads.
   useEffect(() => {
     const warm = () => setTimeout(() => void loadLightbox(), 1500)
+    if (phone()) {
+      const evs = ["touchstart", "pointerdown", "scroll", "keydown"] as const
+      const once = () => (evs.forEach((e) => removeEventListener(e, once)), void loadLightbox())
+      evs.forEach((e) => addEventListener(e, once, { passive: true }))
+      return () => evs.forEach((e) => removeEventListener(e, once))
+    }
     if (document.readyState === "complete") warm()
     else addEventListener("load", warm, { once: true })
     return () => removeEventListener("load", warm)
