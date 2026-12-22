@@ -1,4 +1,5 @@
 import type React from "react"
+import { Suspense } from "react"
 import type { Metadata, Viewport } from "next"
 import { notFound } from "next/navigation"
 import { Fraunces, Geist } from "next/font/google"
@@ -98,12 +99,21 @@ export default async function RootLayout({ children, params }: { children: React
               >
                 {t("Aller au contenu", "Skip to content")}
               </a>
+              {/* Suspense boundaries let React hydrate the page in pieces instead of one long task. */}
               <Preloader />
-              <Header />
-              <main id="contenu">{children}</main>
-              <Footer lang={lang} c={c} />
-              <WhatsAppFloat />
-              <Cursor />
+              <Suspense>
+                <Header />
+              </Suspense>
+              <main id="contenu">
+                <Suspense>{children}</Suspense>
+              </main>
+              <Suspense>
+                <Footer lang={lang} c={c} />
+              </Suspense>
+              <Suspense>
+                <WhatsAppFloat />
+                <Cursor />
+              </Suspense>
               <div className="grain" aria-hidden />
             </TransitionProvider>
           </MotionProvider>
