@@ -2,7 +2,7 @@
 
 import Image from "next/image"
 import { useRef } from "react"
-import { useLazyGSAP, reducedMotion } from "./gsap"
+import { useLazyGSAP, reducedMotion, phone } from "./gsap"
 import { whenOpen } from "@/lib/gate"
 import type { Photo } from "@/lib/photos"
 import { cn } from "@/lib/utils"
@@ -40,7 +40,8 @@ export function Figure({ photo, className, imgClassName, sizes, priority, reveal
           },
         )
       }
-      if (reveal) {
+      // Phones: the opening reveal is plain CSS ([data-gate-reveal] in globals.css).
+      if (reveal && !(reveal === "gate" && phone())) {
         const tl = gsap
           .timeline({ paused: true })
           .fromTo(box, { clipPath: "inset(100% 0% 0% 0%)" }, { clipPath: "inset(0% 0% 0% 0%)", duration: 1.5, ease: "door" })
@@ -50,10 +51,10 @@ export function Figure({ photo, className, imgClassName, sizes, priority, reveal
       }
       return () => cancel()
     },
-    { scope: ref, eager: reveal === "gate" },
+    { scope: ref, eager: reveal === "gate" && "desktop" },
   )
   return (
-    <div ref={ref} className={cn("relative overflow-hidden bg-paper-3", className)} data-cursor={cursor}>
+    <div ref={ref} className={cn("relative overflow-hidden bg-paper-3", className)} data-cursor={cursor} data-gate-reveal={reveal === "gate" ? "" : undefined}>
       <Image
         src={photo.src}
         alt={photo.alt}

@@ -1,6 +1,6 @@
 "use client"
 
-import { useRef, type ElementType, type ReactNode } from "react"
+import { useRef, type CSSProperties, type ElementType, type ReactNode } from "react"
 import { useLazyGSAP, reducedMotion } from "./gsap"
 import { whenOpen } from "@/lib/gate"
 
@@ -27,13 +27,10 @@ export function SplitReveal({ as: Tag = "div", children, className, on = "scroll
       let played = false
       let cancel = () => {}
       // Phones: one soft rise for the whole block, no line splitting (it costs a lot of layout work there).
+      // At page opening it is plain CSS ([data-gate-rise] in globals.css): nothing to wait for.
       if (matchMedia("(max-width: 767px)").matches) {
+        if (on === "gate") return
         const vars: gsap.TweenVars = { opacity: 0, y: 24, duration: 1, delay }
-        if (on === "gate") {
-          const tw = gsap.from(el, { ...vars, paused: true })
-          cancel = whenOpen(() => tw.play())
-          return () => cancel()
-        }
         gsap.from(el, { ...vars, scrollTrigger: { trigger: el, start: "top 90%", once: true } })
         return
       }
@@ -74,10 +71,16 @@ export function SplitReveal({ as: Tag = "div", children, className, on = "scroll
         split.revert()
       }
     },
-    { scope: ref, eager: on === "gate" },
+    { scope: ref, eager: on === "gate" && "desktop" },
   )
   return (
-    <Tag ref={ref} className={className} id={id}>
+    <Tag
+      ref={ref}
+      className={className}
+      id={id}
+      data-gate-rise={on === "gate" ? "" : undefined}
+      style={on === "gate" && delay ? ({ "--gate-delay": `${delay}s` } as CSSProperties) : undefined}
+    >
       {children}
     </Tag>
   )

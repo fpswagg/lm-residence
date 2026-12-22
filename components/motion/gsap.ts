@@ -26,7 +26,8 @@ export const motionOrLoad = () => {
   return core
 }
 
-export { reducedMotion, finePointer } from "./env"
+import { phone } from "./env"
+export { reducedMotion, finePointer, phone } from "./env"
 
 // Layout effect, like useGSAP: the cleanup must undo pins (which wrap nodes) before React
 // removes the DOM on a page change.
@@ -84,12 +85,14 @@ function boot() {
     pump(undefined, true)
   }
   evs.forEach((e) => addEventListener(e, onGesture, { passive: true }))
+  // Phones: nothing on screen waits for GSAP (entrances are CSS), so it comes a little later,
+  // once the page has settled, or at the first gesture.
   const ready = () =>
     setTimeout(() => {
       loaded = true
       void loadMotion()
       schedule()
-    }, 300)
+    }, phone() ? 2500 : 300)
   if (document.readyState === "complete") ready()
   else addEventListener("load", ready, { once: true })
 }
@@ -134,11 +137,11 @@ export function useMotionSoon() {
   useEffect(() => boot(), [])
 }
 
-/** Comme useGSAP, mais installé quand la section approche de l'écran (eager: tout de suite;
- *  gesture: au premier geste de l'utilisateur). */
+/** Comme useGSAP, mais installé quand la section approche de l'écran (eager: tout de suite,
+ *  "desktop": tout de suite sauf sur téléphone; gesture: au premier geste de l'utilisateur). */
 export function useLazyGSAP(
   callback: (m: Core) => void | (() => void),
-  { scope, eager = false, gesture = false }: { scope: React.RefObject<Element | null>; eager?: boolean; gesture?: boolean },
+  { scope, eager = false, gesture = false }: { scope: React.RefObject<Element | null>; eager?: boolean | "desktop"; gesture?: boolean },
 ) {
   useIsoLayoutEffect(
     () => {
@@ -150,7 +153,7 @@ export function useLazyGSAP(
       }
       const job = () => (core ? run(core) : void loadMotion().then(run))
       boot()
-      if (eager) job()
+      if (eager === true || (eager === "desktop" && !phone())) job()
       else if (gesture && !gestured) waiting.push(job)
       else if (el) observe(el, job)
       else {

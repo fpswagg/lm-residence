@@ -43,7 +43,7 @@ export function Hero({ photo }: { photo: Photo }) {
 
       return () => cancel()
     },
-    { scope: root, eager: true },
+    { scope: root, eager: "desktop" },
   )
 
   // Scroll: installed once the page is ready (it measures and pins, which is heavy at load).

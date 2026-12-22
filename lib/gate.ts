@@ -8,10 +8,13 @@ const waiting = new Set<() => void>()
 
 export function closeGate() {
   open = false
+  // Les entrées en CSS (téléphone) attendent elles aussi l'ouverture.
+  document.documentElement.classList.add("gate-shut")
 }
 
 export function openGate() {
   open = true
+  document.documentElement.classList.remove("gate-shut")
   const list = [...waiting]
   waiting.clear()
   for (const f of list) f()

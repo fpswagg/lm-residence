@@ -17,8 +17,9 @@ export function Counter({ index, count, className }: { index: number; count: num
   useEffect(() => {
     const from = prev.current
     prev.current = index
+    if (from === index || !ref.current || reducedMotion()) return
     const gsap = motionOrLoad()?.gsap
-    if (from === index || !ref.current || reducedMotion() || !gsap) return
+    if (!gsap) return
     const forward = (index > from && !(from === 0 && index === count - 1)) || (from === count - 1 && index === 0)
     gsap.fromTo(ref.current, { yPercent: forward ? 100 : -100 }, { yPercent: 0, duration: 0.7, ease: "lm" })
   }, [index, count])

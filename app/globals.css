@@ -367,6 +367,31 @@ html.js:not(.seen) .preloader {
     animation: hero-fade 1s var(--ease-out) 0.7s backwards;
   }
 }
+/* Entrées des en-têtes de page sur téléphone (titre, chapeau, photo en arche): en CSS, comme le
+   hero, au lieu d'attendre GSAP; en pause sous le rideau. La photo reste visible dès le premier
+   affichage (c'est l'image principale de la page): elle se pose, sans ouverture par le bas. */
+@media (max-width: 767px) and (prefers-reduced-motion: no-preference) {
+  html.js [data-gate-rise] {
+    animation: gate-rise 1s var(--ease-out) var(--gate-delay, 0s) backwards;
+  }
+  html.js [data-gate-reveal] img {
+    animation: gate-settle 2s var(--ease-out) backwards;
+  }
+  html.js.gate-shut :is([data-gate-rise], [data-gate-reveal] img) {
+    animation-play-state: paused;
+  }
+}
+@keyframes gate-rise {
+  from {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+}
+@keyframes gate-settle {
+  from {
+    scale: 1.35;
+  }
+}
 @keyframes hero-rise {
   from {
     transform: translateY(105%);
