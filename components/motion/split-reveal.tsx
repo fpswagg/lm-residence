@@ -51,8 +51,13 @@ export function SplitReveal({ as: Tag = "div", children, className, on = "scroll
               ? { yPercent: 110, duration: 1.3, stagger: stagger ?? 0.09, delay }
               : { opacity: 0.12, duration: 0.6, stagger: stagger ?? 0.035, ease: "none", delay }
           if (played) return
+          // Once the lines are in, the masks go: they would keep cutting the tails of Q, p, g…
+          const done = () => {
+            played = true
+            if (by === "lines") self.revert()
+          }
           if (on === "gate") {
-            const tw = gsap.from(targets, { ...vars, paused: true, onComplete: () => void (played = true) })
+            const tw = gsap.from(targets, { ...vars, paused: true, onComplete: done })
             cancel = whenOpen(() => tw.play())
             return tw
           }
@@ -60,7 +65,7 @@ export function SplitReveal({ as: Tag = "div", children, className, on = "scroll
             ...vars,
             ...(by === "words"
               ? { scrollTrigger: { trigger: el, start: "top 80%", end: "bottom 45%", scrub: true } }
-              : { scrollTrigger: { trigger: el, start: "top 88%", once: true }, onComplete: () => void (played = true) }),
+              : { scrollTrigger: { trigger: el, start: "top 88%", once: true }, onComplete: done }),
           })
         },
       })

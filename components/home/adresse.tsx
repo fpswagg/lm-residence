@@ -11,8 +11,9 @@ const MAPS = `https://www.google.com/maps/search/?api=1&query=${encodeURICompone
 /** Où nous trouver: quartier, repère, distances, lien vers la carte. */
 export function Adresse({ photo, lang, address }: { photo: Photo; lang: Lang; address: string }) {
   const t = pick(lang)
+  // Little space at the bottom: the footer below is the same dark colour and has its own.
   return (
-    <section data-theme="dark" className="relative bg-ebony py-[clamp(7rem,14vw,12rem)] text-paper" aria-labelledby="adresse-title">
+    <section data-theme="dark" className="relative bg-ebony pb-[clamp(1rem,4vw,4rem)] pt-[clamp(7rem,14vw,12rem)] text-paper" aria-labelledby="adresse-title">
       <div className="shell grid-12 gap-y-14">
         <div className="col-span-12 md:col-span-6">
           <p className="label flex items-center gap-4 text-brass-light">

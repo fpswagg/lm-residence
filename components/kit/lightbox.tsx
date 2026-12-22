@@ -141,13 +141,23 @@ export function Lightbox({ photos, start, title, originOf, onClose }: Props) {
   return createPortal(
     <div ref={root} role="dialog" aria-modal="true" aria-label={title ?? t("Photos en plein écran", "Full-screen photos")} data-theme="dark" data-lenis-prevent className="fixed inset-0 z-[95] text-paper">
       <div ref={shell} className="absolute inset-0 overflow-hidden">
-        <div data-lb-backdrop className="absolute inset-0 bg-ebony" />
+        <div data-lb-backdrop className="absolute inset-0 overflow-hidden bg-ebony">
+          {/* The current photo, blurred and dark, fills the screen around it (on a phone a wide
+              photo leaves a lot of room above and below). */}
+          <div
+            key={p.id}
+            aria-hidden
+            className="absolute -inset-16 animate-[lbfade_0.8s_ease-out] bg-cover bg-center opacity-45 blur-3xl saturate-150"
+            style={{ backgroundImage: `url("${p.blur}")` }}
+          />
+          <div aria-hidden className="absolute inset-0 bg-ebony/45" />
+        </div>
 
         <div
           ref={stage}
           {...bind}
           data-cursor={t("Glisser", "Drag")}
-          className="absolute inset-x-0 bottom-[10.5rem] top-[4.75rem] touch-none select-none data-[dragging]:cursor-grabbing md:inset-x-[7.5rem] md:bottom-[10.5rem] md:top-[5.5rem]"
+          className="absolute inset-x-0 bottom-[7.5rem] top-[4.25rem] touch-none select-none data-[dragging]:cursor-grabbing md:inset-x-[7.5rem] md:bottom-[10.5rem] md:top-[5.5rem]"
         >
           {photos.map((ph, i) => (
             <div key={ph.id} data-slide aria-hidden={i !== start} className="absolute inset-0" style={i !== start ? { visibility: "hidden" } : undefined}>
@@ -160,7 +170,7 @@ export function Lightbox({ photos, start, title, originOf, onClose }: Props) {
           ))}
         </div>
 
-        <div data-lb-ui className="absolute inset-x-0 top-0 flex h-[4.75rem] items-center justify-between gap-6 px-[var(--gutter)] md:h-[5.5rem]">
+        <div data-lb-ui className="absolute inset-x-0 top-0 flex h-[4.25rem] items-center justify-between gap-6 px-[var(--gutter)] md:h-[5.5rem]">
           <div className="flex items-baseline gap-6">
             <Counter index={index} count={photos.length} className="text-paper" />
             {title && <p className="label hidden text-paper/55 sm:block">{title}</p>}
@@ -171,7 +181,7 @@ export function Lightbox({ photos, start, title, originOf, onClose }: Props) {
             onClick={close}
             className="label group/close inline-flex h-12 items-center gap-3 rounded-full border border-paper/25 pl-5 pr-4 transition-colors duration-500 hover:border-paper hover:bg-paper hover:text-ebony"
           >
-            Fermer
+            {t("Fermer", "Close")}
             <CloseIcon className="size-4 transition-transform duration-700 ease-expo group-hover/close:rotate-90" />
           </button>
         </div>
@@ -190,7 +200,7 @@ export function Lightbox({ photos, start, title, originOf, onClose }: Props) {
             <p className="label hidden shrink-0 text-paper/40 lg:block">{t("← → pour naviguer · Échap pour fermer", "← → to browse · Esc to close")}</p>
           </div>
           <Progress value={(index + 1) / photos.length} tone="light" className="mt-4" />
-          <Thumbs photos={photos} index={index} onSelect={(i) => go(i)} tone="light" className="mt-3 justify-start md:justify-center" />
+          <Thumbs photos={photos} index={index} onSelect={(i) => go(i)} tone="light" className="mt-3 justify-start max-md:hidden md:justify-center" />
         </div>
         <p className="sr-only" aria-live="polite">
           {t(`Photo ${index + 1} sur ${photos.length} : `, `Photo ${index + 1} of ${photos.length}: `)}{p.alt}

@@ -52,7 +52,7 @@ export function Rooms({ rooms, showPrices }: { rooms: Logement[]; showPrices: bo
           const st = { trigger: panel, containerAnimation: scroll, start: "left right", end: "right left", scrub: true }
           if (main) gsap.fromTo(main, { xPercent: -8 }, { xPercent: 8, ease: "none", scrollTrigger: st })
           if (small) gsap.fromTo(small, { xPercent: 30 }, { xPercent: -30, ease: "none", scrollTrigger: st })
-          gsap.from(panel.querySelectorAll("[data-room-name] > span"), {
+          gsap.from(panel.querySelectorAll("[data-room-name] > span > span"), {
             yPercent: 105,
             duration: 1.2,
             stagger: 0.06,
@@ -62,7 +62,7 @@ export function Rooms({ rooms, showPrices }: { rooms: Logement[]; showPrices: bo
       })
       mm.add("(max-width: 1023px)", () => {
         for (const panel of q("[data-room]")) {
-          gsap.from(panel.querySelectorAll("[data-room-name] > span"), {
+          gsap.from(panel.querySelectorAll("[data-room-name] > span > span"), {
             yPercent: 105,
             duration: 1.2,
             scrollTrigger: { trigger: panel, start: "top 75%", once: true },
@@ -144,24 +144,24 @@ export function Rooms({ rooms, showPrices }: { rooms: Logement[]; showPrices: bo
                 <div className="mt-10 lg:mt-0">
                   <p className="label text-ebony/55">{r.type === "chambre" ? t("Chambre", "Room") : "Studio"}</p>
                   <h3 id={`room-${r.slug}`} data-room-name className="display mt-3 text-[clamp(3rem,7.4vw,8rem)]">
-                    <span className="block overflow-hidden"><span className="block">{r.court}</span></span>
+                    <span className="line-mask block"><span className="block">{r.court}</span></span>
                   </h3>
                   <p className="lede mt-6 max-w-[26ch] text-ebony/80">{r.accroche}</p>
                 </div>
 
                 <div className="mt-10">
-                  <dl className="grid grid-cols-3 border-y border-ebony/15 py-5">
+                  <dl className="grid grid-cols-[1fr_1fr_1.35fr] gap-x-3 border-y border-ebony/15 py-5">
                     <div>
                       <dt className="label text-ebony/50">Surface</dt>
-                      <dd className="serif-text num mt-1 text-xl">{r.surface}</dd>
+                      <dd className="serif-text num mt-1 text-lg sm:text-xl">{r.surface}</dd>
                     </div>
                     <div>
                       <dt className="label text-ebony/50">{t("Pour", "Sleeps")}</dt>
-                      <dd className="serif-text num mt-1 text-xl">{r.capacite} {t("pers.", "guests")}</dd>
+                      <dd className="serif-text num mt-1 text-lg sm:text-xl">{r.capacite} {t("pers.", "guests")}</dd>
                     </div>
                     <div>
                       <dt className="label text-ebony/50">{t("La nuit", "Per night")}</dt>
-                      <dd className="serif-text num mt-1 text-xl">{showPrices ? fcfa(r.prix) : t("Sur demande", "On request")}</dd>
+                      <dd className="serif-text num mt-1 text-lg sm:text-xl">{showPrices ? fcfa(r.prix) : t("Sur demande", "On request")}</dd>
                     </div>
                   </dl>
                   <div className="mt-6 flex flex-wrap items-center justify-between gap-4">

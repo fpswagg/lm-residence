@@ -4,7 +4,7 @@ import enMemory from "@/data/en.json"
 import localRooms from "@/data/logements.json"
 import { getSite } from "./sss"
 import { photoFromUrl, photo as localPhoto, type Photo } from "./photos"
-import type { Lang } from "./i18n"
+import { frSpaces, type Lang } from "./i18n"
 import type { Logement } from "./logements"
 import type { Site, Texte } from "./site-types"
 
@@ -23,6 +23,15 @@ export function enOf(fr: string, typed?: string): string {
   if (typed?.trim()) return typed.trim()
   return memoryNorm.get(norm(fr)) ?? fr
 }
+
+/** A photo of the house (data/photos.json), described in the page's language. */
+export function housePhoto(lang: Lang, id: string): Photo {
+  const p = localPhoto(id)
+  return lang === "en" ? { ...p, alt: memoryNorm.get(norm(p.alt)) ?? p.alt } : p
+}
+
+/** Description of a house photo in the page's language (undefined: no translation known). */
+const photoAlt = (en: boolean) => (en ? (fr: string) => memoryNorm.get(norm(fr)) : true)
 
 export type Service = { id: string; nom: string; description: string; details: string; prix: number; devise: string; periode: string; photo: Photo }
 export type Policy = { id: string; title: string; meta: string; lines: string[] }
@@ -52,7 +61,7 @@ const DAYS_EN: Record<string, string> = {
 }
 
 function texte(t: Texte, lang: Lang) {
-  if (lang === "fr") return { titre: t.titre, sousTitre: t.sousTitre, texte: t.texte }
+  if (lang === "fr") return { titre: frSpaces(t.titre), sousTitre: frSpaces(t.sousTitre), texte: frSpaces(t.texte) }
   return { titre: enOf(t.titre, t.en?.titre), sousTitre: enOf(t.sousTitre, t.en?.sousTitre), texte: enOf(t.texte, t.en?.texte) }
 }
 
@@ -85,14 +94,15 @@ function roomOf(l: Site["logements"][number], index: number, lang: Lang): Logeme
   const local = localRooms.find((r) => r.slug === l.slug)
   const en = lang === "en"
   const nom = en ? enOf(l.nom, l.en.nom) : l.nom
-  const photos = l.images.filter((u) => !u.includes("placeholder")).map((u, i) => photoFromUrl(u, { alt: `${nom}, photo ${i + 1}`, studio: l.slug, localAlt: !en }))
+  const photos = l.images.filter((u) => !u.includes("placeholder")).map((u, i) => photoFromUrl(u, { alt: `${nom}, photo ${i + 1}`, studio: l.slug, localAlt: photoAlt(en) }))
   const accrocheFr = l.accroche || local?.accroche || ""
   const equipementsFr = l.equipements.map((e) => e.replace(/^Trés/, "Très"))
   const surface = l.surface.replace(/\s*m²/, " m²")
-  const highlightsFr = [
-    ...equipementsFr.filter((e) => /balcon|terras|baignoire|douche|bureau/i.test(e)).map((e) => e.replace(/^Salle de bain (avec|privée avec) /i, "").replace(/^./, (c) => c.toUpperCase())),
-    surface,
-  ].slice(0, 3)
+  // The surface is not a highlight: every card already shows it next to them.
+  const highlightsFr = equipementsFr
+    .filter((e) => /balcon|terras|baignoire|douche|bureau/i.test(e))
+    .map((e) => e.replace(/^Salle de bain (avec|privée avec) /i, "").replace(/^./, (c) => c.toUpperCase()))
+    .slice(0, 3)
   return {
     id: l.id || String(index + 1),
     slug: l.slug,
@@ -114,7 +124,7 @@ function roomOf(l: Site["logements"][number], index: number, lang: Lang): Logeme
 async function build(lang: Lang): Promise<Content> {
   const s = await getSite()
   const en = lang === "en"
-  const tr = (fr: string, typed?: string) => (en ? enOf(fr, typed) : fr)
+  const tr = (fr: string, typed?: string) => (en ? enOf(fr, typed) : frSpaces(fr))
   const logements = s.logements.filter((l) => l.disponibilite).map((l, i) => roomOf(l, i, lang))
   const textes = Object.fromEntries(Object.entries(s.textes).map(([k, t]) => [k, texte(t, lang)]))
 
@@ -141,7 +151,7 @@ async function build(lang: Lang): Promise<Content> {
     prix: x.prix,
     devise: x.devise,
     periode: tr(x.periode, x.en.periode),
-    photo: localPhoto(SERVICE_PHOTOS[i % SERVICE_PHOTOS.length]!),
+    photo: housePhoto(lang, SERVICE_PHOTOS[i % SERVICE_PHOTOS.length]!),
   }))
 
   const categories: string[] = []
@@ -149,7 +159,7 @@ async function build(lang: Lang): Promise<Content> {
     const cat = tr(s.categories.find((c) => c.id === g.category)?.name ?? g.category, "")
     if (cat && !categories.includes(cat)) categories.push(cat)
     const title = tr(g.title, g.en.title)
-    return photoFromUrl(g.url, { alt: title || tr(g.description, g.en.description), room: cat, caption: title, localAlt: !en })
+    return photoFromUrl(g.url, { alt: title || tr(g.description, g.en.description), room: cat, caption: title, localAlt: photoAlt(en) })
   })
   // The rooms' own photos join the wall, under their room.
   for (const l of logements) for (const p of l.photos) if (!galerie.some((g) => g.src === p.src)) galerie.push(p)

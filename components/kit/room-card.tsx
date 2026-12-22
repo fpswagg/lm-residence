@@ -8,7 +8,7 @@ import { fcfa, type Logement } from "@/lib/logements"
 import { showPrices } from "@/lib/site"
 import { cn } from "@/lib/utils"
 
-/** Carte logement: photo cadrée (arche une fois sur deux), numéro, nom, faits en petites capitales. */
+/** Carte logement: photo en arche (chaque logement est une porte), numéro, nom, faits en petites capitales. */
 export function RoomCard({ room, n, arch, tone = "dark" }: { room: Logement; n: number; arch?: boolean; tone?: "dark" | "light" }) {
   const t = useT()
   const p = room.photos[0]!

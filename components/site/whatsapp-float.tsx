@@ -51,7 +51,7 @@ export function WhatsAppFloat() {
       aria-label={t("Écrire sur WhatsApp", "Message us on WhatsApp")}
       tabIndex={show ? 0 : -1}
       className={cn(
-        "fixed bottom-[calc(1rem+env(safe-area-inset-bottom))] right-4 z-[60] flex size-12 sm:size-14 items-center justify-center rounded-full bg-sage-deep text-paper shadow-[0_10px_30px_-10px_rgb(21_17_13/0.5)] transition-[transform,opacity,background-color] duration-700 ease-expo hover:bg-ebony sm:bottom-8 sm:right-8",
+        "fixed bottom-[calc(1rem+env(safe-area-inset-bottom))] right-4 z-[60] flex size-12 sm:size-14 lg:size-12 items-center justify-center rounded-full bg-sage-deep text-paper shadow-[0_10px_30px_-10px_rgb(21_17_13/0.5)] transition-[transform,opacity,background-color] duration-700 ease-expo hover:bg-ebony sm:bottom-8 sm:right-8 lg:bottom-6 lg:right-[max(1rem,calc((var(--gutter)-3rem)/2))]",
         show ? "translate-y-0 opacity-100" : "pointer-events-none translate-y-6 opacity-0",
       )}
     >

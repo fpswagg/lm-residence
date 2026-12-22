@@ -64,7 +64,9 @@ export function Hero({ photo }: { photo: Photo }) {
           .fromTo(q("[data-hero-media]"), { scale: 1.12 }, { scale: 1, duration: 1, immediateRender: false }, 0)
           .to(q("[data-hero-l1]"), { xPercent: desktop ? -38 : -20, opacity: 0, duration: 0.7 }, 0)
           .to(q("[data-hero-l2]"), { xPercent: desktop ? 38 : 20, opacity: 0, duration: 0.7 }, 0)
-          .fromTo(q("[data-hero-fade]"), { opacity: 1, y: 0 }, { opacity: 0, y: -20, duration: 0.4, immediateRender: false }, 0)
+          // The bottom row fades as a whole: its parts have their own entrance tween, which would
+          // bring them back if the visitor scrolls before it ends.
+          .fromTo(q("[data-hero-bottom]"), { autoAlpha: 1, y: 0 }, { autoAlpha: 0, y: -20, duration: 0.4, immediateRender: false }, 0)
           .fromTo(q("[data-hero-caption]"), { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.35 }, 0.65)
       })
       return () => mm.revert()
@@ -128,7 +130,7 @@ export function Hero({ photo }: { photo: Photo }) {
       </h1>
 
       {/* Bas d'écran */}
-      <div className="absolute inset-x-0 bottom-0 z-10 shell flex items-end justify-between gap-6 pb-6 pr-[5rem] md:pb-8 md:pr-[max(var(--gutter),7rem)]">
+      <div data-hero-bottom className="absolute inset-x-0 bottom-0 z-10 shell flex items-end justify-between gap-6 pb-6 pr-[5rem] md:pb-8 md:pr-[max(var(--gutter),7rem)]">
         <p data-hero-fade className="max-w-[34ch] text-[0.95rem] leading-snug text-ebony/75 max-md:hidden">
           {t(
             `${inWords("fr", studios).replace(/^une$/, "un").replace(/^./, (x) => x.toUpperCase())} studio${studios > 1 ? "s" : ""}${n - studios ? ` et ${inWords("fr", n - studios)} chambre${n - studios > 1 ? "s" : ""}` : ""} dans une maison calme de Yaoundé, quartier Hippodrome. Le chef, le chauffeur et la sécurité veillent sur votre séjour.`,

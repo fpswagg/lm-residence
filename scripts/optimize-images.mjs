@@ -16,7 +16,7 @@ import path from "node:path"
 import sharp from "sharp"
 
 const root = path.resolve(import.meta.dirname, "..")
-const SRC = path.join(root, "public/images")
+const SRC = path.join(root, "masters/images")
 const OUT = path.join(root, "public/img")
 const MAX = 2400
 const force = process.argv.includes("--force")

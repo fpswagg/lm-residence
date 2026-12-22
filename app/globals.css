@@ -388,3 +388,9 @@ html.js:not(.seen) .preloader {
     contain-intrinsic-size: auto 900px;
   }
 }
+
+@keyframes lbfade {
+  from {
+    opacity: 0;
+  }
+}

@@ -7,9 +7,8 @@ import { Journee } from "@/components/home/journee"
 import { GaleriePreview } from "@/components/home/galerie-preview"
 import { Adresse } from "@/components/home/adresse"
 import { fcfa } from "@/lib/logements"
-import { photo } from "@/lib/photos"
 import { showPrices } from "@/lib/site"
-import { getContent } from "@/lib/content"
+import { getContent, housePhoto } from "@/lib/content"
 import { pick, type Lang } from "@/lib/i18n"
 import { alternates, withOg } from "@/lib/seo"
 
@@ -28,17 +27,17 @@ export default async function Home({ params }: P) {
   const sv = (i: number, fr: string, en: string) => c.services[i]?.nom ?? t(fr, en)
   return (
     <>
-      <Hero photo={photo("salle-a-manger-ac")} />
+      <Hero photo={housePhoto(lang, "salle-a-manger-ac")} />
       <Manifesto
         lang={lang}
         doors={c.logements.length}
-        pills={[photo("escalier"), photo("table-jp"), photo("applique")]}
+        pills={[housePhoto(lang, "escalier"), housePhoto(lang, "table-jp"), housePhoto(lang, "applique")]}
         stats={[
           { value: String(c.logements.length).padStart(2, "0"), label: t("logements", "rooms") },
           { value: "24/7", label: t("sécurité DAK", "DAK security") },
           { value: "1", label: t("chef sur place", "chef on site") },
           {
-            value: showPrices && c.minPrice ? fcfa(c.minPrice).replace(" FCFA", "") : "—",
+            value: showPrices && c.minPrice ? fcfa(c.minPrice).replace(/\s*FCFA$/, "") : "—",
             label: showPrices && c.minPrice ? t("FCFA / nuit, à partir de", "FCFA / night, from") : t("tarifs sur demande", "prices on request"),
           },
         ]}
@@ -57,14 +56,14 @@ export default async function Home({ params }: P) {
       <Rooms rooms={c.logements} showPrices={showPrices} />
       <Journee
         moments={[
-          { time: "07:00", title: t("Le petit-déjeuner", "Breakfast"), text: t("Le chef de la maison prépare le repas du matin, servi chez vous ou à la table commune.", "The house chef makes breakfast, served in your room or at the shared table."), photo: photo("table-jp") },
-          { time: "11:00", title: t("Le chauffeur", "The driver"), text: t("Un véhicule avec chauffeur pour vos rendez-vous, vos courses ou l’aéroport.", "A car with a driver for your meetings, your shopping or the airport."), photo: photo("facade-2") },
-          { time: "18:00", title: t("Le linge", "Laundry"), text: t("Blanchisserie et entretien: vous rentrez, la chambre est faite, le linge est plié.", "Laundry and housekeeping: you come back, the room is done, your clothes are folded."), photo: photo("chambre-marie") },
-          { time: "23:00", title: t("La veille", "Night watch"), text: t("Les agents de DAK Sécurité gardent la maison jour et nuit. Dormez tranquille.", "DAK Security guards watch the house day and night. Sleep well."), photo: photo("applique") },
+          { time: "07:00", title: t("Le petit-déjeuner", "Breakfast"), text: t("Le chef de la maison prépare le repas du matin, servi chez vous ou à la table commune.", "The house chef makes breakfast, served in your room or at the shared table."), photo: housePhoto(lang, "table-jp") },
+          { time: "11:00", title: t("Le chauffeur", "The driver"), text: t("Un véhicule avec chauffeur pour vos rendez-vous, vos courses ou l’aéroport.", "A car with a driver for your meetings, your shopping or the airport."), photo: housePhoto(lang, "facade-2") },
+          { time: "18:00", title: t("Le linge", "Laundry"), text: t("Blanchisserie et entretien: vous rentrez, la chambre est faite, le linge est plié.", "Laundry and housekeeping: you come back, the room is done, your clothes are folded."), photo: housePhoto(lang, "chambre-marie") },
+          { time: "23:00", title: t("La veille", "Night watch"), text: t("Les agents de DAK Sécurité gardent la maison jour et nuit. Dormez tranquille.", "DAK Security guards watch the house day and night. Sleep well."), photo: housePhoto(lang, "applique") },
         ]}
       />
-      <GaleriePreview lang={lang} photos={[photo("escalier"), photo("sculptures"), photo("salon-jp"), photo("comptoir"), photo("palmier")]} />
-      <Adresse lang={lang} address={c.contact.address} photo={photo("facade")} />
+      <GaleriePreview lang={lang} photos={[housePhoto(lang, "escalier"), housePhoto(lang, "sculptures"), housePhoto(lang, "salon-jp"), housePhoto(lang, "comptoir"), housePhoto(lang, "palmier")]} />
+      <Adresse lang={lang} address={c.contact.address} photo={housePhoto(lang, "facade")} />
     </>
   )
 }

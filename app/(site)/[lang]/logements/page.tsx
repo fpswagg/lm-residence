@@ -4,10 +4,9 @@ import { Slideshow } from "@/components/kit/slideshow"
 import { Button, Tag } from "@/components/kit/button"
 import { SplitReveal } from "@/components/motion/split-reveal"
 import { fcfa } from "@/lib/logements"
-import { getContent } from "@/lib/content"
+import { getContent, housePhoto } from "@/lib/content"
 import { inWords, pick, type Lang } from "@/lib/i18n"
 import { alternates, withOg } from "@/lib/seo"
-import { photo } from "@/lib/photos"
 import { showPrices } from "@/lib/site"
 import { cn } from "@/lib/utils"
 
@@ -42,7 +41,7 @@ export default async function LogementsPage({ params }: P) {
           </>
         }
         intro={c.textes["Page Logements"]?.texte || t("Chacun a son caractère; tous ont la climatisation, le Wi-Fi, Canal+ et la maison autour.", "Each has its own character; all have air conditioning, Wi-Fi, Canal+ and the house around them.")}
-        photo={photo("fauteuil-jp")}
+        photo={housePhoto(lang, "fauteuil-jp")}
       >
         <nav aria-label={t("Aller à un logement", "Go to a room")} className="mt-12">
           <ol className="grid grid-cols-2 gap-x-6 border-t border-ebony/15">
@@ -50,7 +49,7 @@ export default async function LogementsPage({ params }: P) {
               <li key={l.slug} className="border-b border-ebony/15">
                 <a href={`#${l.slug}`} className="group flex items-baseline gap-3 py-4">
                   <span className="label num text-brass-deep">{String(i + 1).padStart(2, "0")}</span>
-                  <span className="serif-text text-lg transition-transform duration-700 ease-expo group-hover:translate-x-1">{l.court}</span>
+                  <span className="serif-text text-base transition-transform sm:text-lg duration-700 ease-expo group-hover:translate-x-1">{l.court}</span>
                 </a>
               </li>
             ))}
@@ -87,7 +86,7 @@ export default async function LogementsPage({ params }: P) {
                 </SplitReveal>
                 <p className={cn("lede mt-6", dark ? "text-paper/80" : "text-ebony/80")}>{l.accroche}</p>
 
-                <dl className={cn("mt-10 grid grid-cols-3 border-y py-5", dark ? "border-paper/15" : "border-ebony/15")}>
+                <dl className={cn("mt-10 grid grid-cols-[1fr_1fr_1.35fr] gap-x-3 border-y py-5", dark ? "border-paper/15" : "border-ebony/15")}>
                   {[
                     ["Surface", l.surface],
                     [t("Pour", "Sleeps"), `${l.capacite} ${t("pers.", "guests")}`],

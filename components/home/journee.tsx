@@ -53,9 +53,11 @@ export function Journee({ moments }: { moments: Moment[] }) {
         })
         for (let i = 1; i < n; i++) {
           const at = i - 0.5
-          tl.to(root.current, { backgroundColor: SKY[i], color: INK[i], duration: 1 }, at - 0.5)
-            .to(steps[i - 1], { autoAlpha: 0, y: -40, duration: 0.35 }, at - 0.1)
-            .fromTo(steps[i], { autoAlpha: 0, y: 40 }, { autoAlpha: 1, y: 0, duration: 0.35 }, at + 0.15)
+          // The sky only changes between two hours, so each hour is read on a steady colour, and
+          // the old hour is gone before the new one comes in (never two at once).
+          tl.to(root.current, { backgroundColor: SKY[i], color: INK[i], duration: 0.5 }, at - 0.25)
+            .to(steps[i - 1], { autoAlpha: 0, y: -40, duration: 0.3 }, at - 0.35)
+            .fromTo(steps[i], { autoAlpha: 0, y: 40 }, { autoAlpha: 1, y: 0, duration: 0.3 }, at + 0.05)
             .to(imgs[i], { clipPath: "inset(0% 0% 0% 0%)", duration: 0.6, ease: "power2.inOut" }, at)
             .fromTo(imgs[i].querySelector("img"), { scale: 1.3 }, { scale: 1.05, duration: 0.8 }, at)
         }
@@ -83,7 +85,8 @@ export function Journee({ moments }: { moments: Moment[] }) {
         <span data-orb-fill className="absolute -left-6 -top-6 block size-12 rounded-full bg-brass" />
       </div>
 
-      <div className="shell relative grid h-full grid-cols-1 gap-y-16 py-24 md:grid-cols-12 md:gap-x-6 md:py-0">
+      {/* Phones: no bottom padding, the gallery below (same paper colour) brings its own space. */}
+      <div className="shell relative grid h-full grid-cols-1 gap-y-16 pt-24 md:grid-cols-12 md:gap-x-6 md:py-0">
         <div className="flex flex-col justify-between md:col-span-5 md:py-[calc(var(--header-h)+5vh)]">
           <div>
             <p className="label flex items-center gap-4 opacity-70">
@@ -101,7 +104,7 @@ export function Journee({ moments }: { moments: Moment[] }) {
               <li
                 key={m.time}
                 data-step
-                className="mb-14 md:absolute md:inset-x-0 md:bottom-0 md:mb-0"
+                className="mb-14 last:mb-0 md:absolute md:inset-x-0 md:bottom-0 md:mb-0"
               >
                 <div className="relative mb-6 aspect-[4/3] overflow-hidden md:hidden">
                   <Image src={m.photo.src} alt={m.photo.alt} fill sizes="90vw" className="object-cover" style={{ objectPosition: m.photo.position }} />

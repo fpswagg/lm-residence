@@ -1,8 +1,8 @@
+import { housePhoto } from "@/lib/content"
 import type { Metadata } from "next"
 import { Suspense } from "react"
 import { PageHead } from "@/components/kit/page-head"
 import { ReservationFlow } from "@/components/forms/reservation-flow"
-import { photo } from "@/lib/photos"
 
 import { pick, type Lang } from "@/lib/i18n"
 import { alternates, withOg } from "@/lib/seo"
@@ -33,7 +33,7 @@ export default async function ReservationPage({ params }: P) {
           </>
         }
         intro={t("Des dates, un logement, vos coordonnées. Rien n’est payé maintenant : nous confirmons sous 24 heures.", "Dates, a room, your details. Nothing is charged now: we confirm within 24 hours.")}
-        photo={photo("chambre-jp")}
+        photo={housePhoto(lang, "chambre-jp")}
         className="pb-10 md:pb-14"
       />
       <section data-theme="light" className="bg-paper pb-[clamp(5rem,10vw,9rem)]" aria-label={t("Formulaire de réservation", "Booking form")}>

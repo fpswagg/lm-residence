@@ -2,9 +2,8 @@ import type { Metadata } from "next"
 import { PageHead } from "@/components/kit/page-head"
 import { Eyebrow } from "@/components/kit/button"
 import { ContactForm } from "@/components/forms/contact-form"
-import { photo } from "@/lib/photos"
 import { site, tel, wa } from "@/lib/site"
-import { getContent } from "@/lib/content"
+import { getContent, housePhoto } from "@/lib/content"
 import { pick, type Lang } from "@/lib/i18n"
 import { alternates, withOg } from "@/lib/seo"
 
@@ -37,7 +36,7 @@ export default async function ContactPage({ params }: P) {
           </>
         }
         intro={t("Une question, des dates, un long séjour ? Nous répondons sous 24 heures. Pour aller plus vite, WhatsApp.", "A question, dates, a long stay? We reply within 24 hours. For a faster answer, use WhatsApp.")}
-        photo={photo("facade-2")}
+        photo={housePhoto(lang, "facade-2")}
       />
       <section data-theme="light" className="bg-paper-2 py-[clamp(5rem,10vw,9rem)]">
         <div className="shell grid-12 gap-y-16">

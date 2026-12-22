@@ -3,9 +3,8 @@ import { PageHead } from "@/components/kit/page-head"
 import { Button, Eyebrow } from "@/components/kit/button"
 import { Figure } from "@/components/motion/figure"
 import { SplitReveal } from "@/components/motion/split-reveal"
-import { photo } from "@/lib/photos"
 
-import { getContent } from "@/lib/content"
+import { getContent, housePhoto } from "@/lib/content"
 import { pick, type Lang } from "@/lib/i18n"
 import { alternates, withOg } from "@/lib/seo"
 
@@ -38,12 +37,12 @@ export default async function AboutPage({ params }: P) {
           </>
         }
         intro={c.textes["Page À propos"]?.texte || t("L.M. Résidence est née d’une idée simple : offrir à Yaoundé un lieu où le confort artisanal rencontre l’exigence d’aujourd’hui.", "L.M. Résidence started from a simple idea: a place in Yaoundé where handmade comfort meets today’s standards.")}
-        photo={photo("sculptures")}
+        photo={housePhoto(lang, "sculptures")}
       />
 
       <section data-theme="light" className="bg-paper py-[clamp(4rem,9vw,8rem)]" aria-labelledby="t-histoire">
         <div className="shell grid-12 items-center gap-y-12">
-          <Figure photo={photo("salon-commun")} sizes="(min-width:1024px) 40vw, 90vw" className="col-span-12 aspect-[4/5] md:col-span-6 lg:col-span-5" />
+          <Figure photo={housePhoto(lang, "salon-commun")} sizes="(min-width:1024px) 40vw, 90vw" className="col-span-12 aspect-[4/5] md:col-span-6 lg:col-span-5" />
           <div className="col-span-12 md:col-span-6 lg:col-span-5 lg:col-start-8">
             <Eyebrow n="02">{t("Notre histoire", "Our story")}</Eyebrow>
             <SplitReveal as="h2" id="t-histoire" className="display text-huge mt-8">
@@ -89,7 +88,7 @@ export default async function AboutPage({ params }: P) {
               <p>{t("De la réception à l’entretien, en passant par la cuisine et le chauffeur, nous tenons à une atmosphère chaleureuse, où l’on se sent attendu.", "From the front desk to housekeeping, the kitchen and the driver, we keep a warm feeling where you are always expected.")}</p>
             </div>
           </div>
-          <Figure photo={photo("accueil")} sizes="(min-width:1024px) 34vw, 80vw" className="col-span-10 col-start-3 aspect-[3/4] shape-arch md:order-2 md:col-span-5 md:col-start-8" />
+          <Figure photo={housePhoto(lang, "accueil")} sizes="(min-width:1024px) 34vw, 80vw" className="col-span-10 col-start-3 aspect-[3/4] shape-arch md:order-2 md:col-span-5 md:col-start-8" />
         </div>
       </section>
 

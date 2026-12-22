@@ -43,10 +43,15 @@ for (const p of list.photos) {
  * Une photo venue de SSS. Si c'est une photo de la maison déjà préparée ici (même prise de vue DSC_xxxx),
  * on garde la version allégée locale (flou, recadrage); sinon l'adresse SSS telle quelle.
  */
-export function photoFromUrl(url: string, o: { alt: string; studio?: string; room?: string; caption?: string; localAlt?: boolean }): Photo {
+export function photoFromUrl(
+  url: string,
+  o: { alt: string; studio?: string; room?: string; caption?: string; localAlt?: boolean | ((alt: string) => string | undefined) },
+): Photo {
   const dsc = url.match(/DSC_\d+/)?.[0]
   const local = dsc ? byFile.get(dsc) : undefined
-  if (local) return { ...local, alt: o.localAlt ? local.alt : o.alt, studio: o.studio ?? local.studio, room: o.room ?? local.room, caption: o.caption }
+  // localAlt: keep the prepared description of the photo (a function: its translation, if known).
+  const localAlt = typeof o.localAlt === "function" ? o.localAlt(local?.alt ?? "") : o.localAlt ? local?.alt : undefined
+  if (local) return { ...local, alt: localAlt || o.alt, studio: o.studio ?? local.studio, room: o.room ?? local.room, caption: o.caption }
   return {
     id: url,
     src: url,

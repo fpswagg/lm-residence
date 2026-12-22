@@ -122,10 +122,9 @@ export function GalleryWall({ photos, filters, studios }: { photos: Photo[]; fil
       </p>
 
       <ul className="shell mt-10 columns-2 gap-[clamp(0.75rem,1.6vw,1.5rem)] md:columns-3 xl:columns-4">
-        {photos.map((p, i) => {
+        {photos.map((p) => {
           const visible = test(p)
           const idx = shown.indexOf(p)
-          const arch = i % 7 === 2
           return (
             <li
               key={p.id}
@@ -137,8 +136,8 @@ export function GalleryWall({ photos, filters, studios }: { photos: Photo[]; fil
               <button type="button" data-cursor={t("Voir", "View")} onClick={() => setOpen(idx)} className="group/tile block w-full text-left" aria-label={t(`Agrandir : ${p.alt}`, `Enlarge: ${p.alt}`)} tabIndex={visible ? 0 : -1}>
                 <span
                   data-tile-frame
-                  className={cn("relative block overflow-hidden bg-paper-3", arch && "shape-arch")}
-                  style={{ aspectRatio: arch ? "3 / 4" : `${p.width} / ${p.height}` }}
+                  className="relative block overflow-hidden bg-paper-3"
+                  style={{ aspectRatio: `${p.width} / ${p.height}` }}
                 >
                   <Image
                     src={p.src}
@@ -151,9 +150,9 @@ export function GalleryWall({ photos, filters, studios }: { photos: Photo[]; fil
                     style={{ objectPosition: p.position }}
                   />
                 </span>
-                <span className="mt-3 flex items-baseline justify-between gap-3">
-                  <span className="label text-ebony/60">{roomLabel(p.room, lang)}</span>
-                  {p.studio && <span className="label text-ebony/40">{studios[p.studio]}</span>}
+                <span className="mt-3 flex flex-col gap-1 sm:flex-row sm:items-baseline sm:justify-between sm:gap-3">
+                  <span className="label truncate text-ebony/60">{roomLabel(p.room, lang)}</span>
+                  {p.studio && <span className="label truncate text-ebony/40">{studios[p.studio]}</span>}
                 </span>
               </button>
             </li>

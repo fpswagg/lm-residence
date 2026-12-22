@@ -104,7 +104,7 @@ export function Slideshow({ photos, label, className, frameClassName = "aspect-[
           type="button"
           onClick={(e) => (e.stopPropagation(), setOpen(true))}
           aria-label={t(`Voir les photos de ${label} en plein écran`, `See ${label} photos full screen`)}
-          className="label absolute right-4 top-4 z-10 inline-flex h-11 items-center gap-2.5 rounded-full bg-paper/90 px-4 text-ebony backdrop-blur-sm transition-colors duration-500 hover:bg-ebony hover:text-paper"
+          className="label absolute left-4 top-4 z-10 inline-flex h-11 items-center gap-2.5 rounded-full bg-paper/90 px-4 text-ebony backdrop-blur-sm transition-colors duration-500 hover:bg-ebony hover:text-paper"
         >
           <ExpandIcon className="size-4" />
           <span className="hidden sm:inline">{t("Plein écran", "Full screen")}</span>

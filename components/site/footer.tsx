@@ -42,7 +42,7 @@ export function Footer({ lang, c }: { lang: Lang; c: Content }) {
         </div>
 
         <div className="mt-[clamp(5rem,10vw,9rem)] grid grid-cols-2 gap-x-6 gap-y-10 border-t border-paper/12 pt-10 md:grid-cols-4">
-          <div>
+          <div className="max-md:col-span-2">
             <p className="label mb-4 text-paper/45">{t("Adresse", "Address")}</p>
             <address className="not-italic leading-relaxed text-paper/85">
               {site.longName}
@@ -52,12 +52,13 @@ export function Footer({ lang, c }: { lang: Lang; c: Content }) {
               {site.addressHint[lang]}
             </address>
           </div>
-          <div>
+          {/* Phones: address and contact take the full width, so the e-mail address fits on its line. */}
+          <div className="max-md:col-span-2">
             <p className="label mb-4 text-paper/45">{t("Nous joindre", "Reach us")}</p>
             <ul className="space-y-2 text-paper/85">
               <li><a className="link-line" href={tel(c.contact.phone)}>{c.contact.phone}</a></li>
               <li><a className="link-line" href={wa(c.contact.whatsapp)} target="_blank" rel="noopener">WhatsApp</a></li>
-              {c.contact.email && <li><a className="link-line" href={`mailto:${c.contact.email}`}>{c.contact.email}</a></li>}
+              {c.contact.email && <li className="[overflow-wrap:anywhere]"><a className="link-line" href={`mailto:${c.contact.email}`}>{c.contact.email}</a></li>}
             </ul>
           </div>
           <div>

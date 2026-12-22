@@ -81,7 +81,7 @@ export default async function LogementPage({ params }: { params: Params }) {
         <div className="shell grid-12 gap-y-14">
           <div className="col-span-12 lg:col-span-4">
             <Eyebrow n="01">{t("Le logement", "The room")}</Eyebrow>
-            <dl className="mt-10 grid grid-cols-3 border-y border-ebony/15 py-5 lg:grid-cols-1 lg:gap-6 lg:border-y-0 lg:py-0">
+            <dl className="mt-10 grid grid-cols-[auto_auto_auto] justify-between gap-x-4 border-y border-ebony/15 py-5 lg:grid-cols-1 lg:gap-6 lg:border-y-0 lg:py-0">
               {[
                 ["Surface", l.surface],
                 [t("Pour", "Sleeps"), t(`${l.capacite} personne${l.capacite > 1 ? "s" : ""}`, `${l.capacite} guest${l.capacite > 1 ? "s" : ""}`)],
@@ -89,7 +89,7 @@ export default async function LogementPage({ params }: { params: Params }) {
               ].map(([k, v]) => (
                 <div key={k} className="lg:border-t lg:border-ebony/15 lg:pt-4">
                   <dt className="label text-ebony/50">{k}</dt>
-                  <dd className="serif-text num mt-1 text-xl lg:text-3xl">{v}</dd>
+                  <dd className="serif-text num mt-1 whitespace-nowrap text-lg sm:text-xl lg:text-3xl">{v}</dd>
                 </div>
               ))}
             </dl>
@@ -189,7 +189,7 @@ export default async function LogementPage({ params }: { params: Params }) {
           itemClassName="w-[78vw] sm:w-[44vw] lg:w-[29vw]"
         >
           {others.map((o) => (
-            <RoomCard key={o.slug} room={o} n={logements.indexOf(o) + 1} arch={logements.indexOf(o) % 2 === 1} />
+            <RoomCard key={o.slug} room={o} n={logements.indexOf(o) + 1} arch />
           ))}
         </Rail>
       </section>
