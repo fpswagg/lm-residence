@@ -2,7 +2,8 @@ import type React from "react"
 import { Suspense } from "react"
 import type { Metadata, Viewport } from "next"
 import { notFound } from "next/navigation"
-import { Fraunces, Geist } from "next/font/google"
+import { Geist } from "next/font/google"
+import localFont from "next/font/local"
 import "../../globals.css"
 import { MotionProvider } from "@/components/motion/motion-provider"
 import { TransitionProvider } from "@/components/site/transition"
@@ -18,21 +19,24 @@ import { isLang, LANGS, ogLocale, pick, type Lang } from "@/lib/i18n"
 import { site } from "@/lib/site"
 import { alternates } from "@/lib/seo"
 
-const fraunces = Fraunces({
-  subsets: ["latin"],
-  style: ["normal"],
-  axes: ["SOFT", "WONK", "opsz"],
+// Fraunces cut down to the axis values the site uses (scripts/fonts.py): same look, far fewer bytes
+// before the first photo. The italic is its own file, not preloaded.
+const fraunces = localFont({
+  src: "../../fonts/fraunces.woff2",
+  weight: "300 500",
+  style: "normal",
   variable: "--font-fraunces",
   display: "swap",
+  adjustFontFallback: "Times New Roman",
 })
-// The italic is its own file, not preloaded: it does not compete with the first photo on phones.
-const frauncesItalic = Fraunces({
-  subsets: ["latin"],
-  style: ["italic"],
-  axes: ["SOFT", "WONK", "opsz"],
+const frauncesItalic = localFont({
+  src: "../../fonts/fraunces-italic.woff2",
+  weight: "300 350",
+  style: "italic",
   variable: "--font-fraunces-italic",
   display: "swap",
   preload: false,
+  adjustFontFallback: "Times New Roman",
 })
 const geist = Geist({ subsets: ["latin"], variable: "--font-geist", display: "swap" })
 
