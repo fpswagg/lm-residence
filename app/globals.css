@@ -1,6 +1,11 @@
 @import "tailwindcss";
 @import "tw-animate-css";
 
+/* Unused shadcn kit and old styles: not scanned, so their classes stay out of the site's CSS. */
+@source not "../components/ui";
+@source not "../styles";
+@source not "../hooks";
+
 @custom-variant dark (&:is(.dark *));
 
 /* ------------------------------------------------------------------------------------------------
