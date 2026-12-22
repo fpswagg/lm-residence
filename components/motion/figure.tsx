@@ -60,6 +60,7 @@ export function Figure({ photo, className, imgClassName, sizes, priority, reveal
         fill
         sizes={sizes}
         priority={priority}
+        fetchPriority={priority ? "high" : undefined}
         placeholder="blur"
         blurDataURL={photo.blur}
         className={cn("object-cover will-change-transform", imgClassName)}

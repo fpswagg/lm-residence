@@ -1,7 +1,7 @@
 "use client"
 
 import { useRef, type MouseEvent, type ReactNode } from "react"
-import { gsap, reducedMotion } from "@/components/motion/gsap-core"
+import { motionOrLoad, reducedMotion, useMotionSoon } from "@/components/motion/gsap"
 import { cn } from "@/lib/utils"
 
 export interface AccordionItem {
@@ -17,13 +17,15 @@ export interface AccordionItem {
 export function Accordion({ items, numbered = true, single = false, tone = "dark", className, defaultOpen }: { items: AccordionItem[]; numbered?: boolean; single?: boolean; tone?: "dark" | "light"; className?: string; defaultOpen?: number }) {
   const root = useRef<HTMLDivElement>(null)
   const light = tone === "light"
+  useMotionSoon()
 
   const animate = (el: HTMLDetailsElement, open: boolean) => {
     const body = el.querySelector<HTMLElement>("[data-acc-body]")!
     const inner = body.firstElementChild as HTMLElement
     el.dataset.state = open ? "open" : "closed"
-    gsap.killTweensOf([body, inner])
-    if (reducedMotion()) {
+    const gsap = motionOrLoad()?.gsap
+    gsap?.killTweensOf([body, inner])
+    if (reducedMotion() || !gsap) {
       el.open = open
       return
     }

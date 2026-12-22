@@ -4,11 +4,15 @@ import Image from "next/image"
 import { useEffect, useRef, useState, type KeyboardEvent } from "react"
 import { useSlides } from "./use-slides"
 import { ArrowButton, Counter, ExpandIcon, Progress, Thumbs } from "./controls"
-import { Lightbox } from "./lightbox"
+import dynamic from "next/dynamic"
 import { roomLabel, type Photo } from "@/lib/photos"
 import { cn } from "@/lib/utils"
 import { useLang } from "@/components/site/lang"
 import { pick } from "@/lib/i18n"
+
+// Plein écran: son code (et GSAP) n'est pas dans le JS de départ; il se charge après la page.
+const loadLightbox = () => import("./lightbox").then((m) => m.Lightbox)
+const Lightbox = dynamic(loadLightbox, { ssr: false })
 
 
 interface Props {
@@ -35,6 +39,14 @@ export function Slideshow({ photos, label, className, frameClassName = "aspect-[
   const { index, go, jump, next, prev, bind } = useSlides(stage, { count: photos.length })
   const [open, setOpen] = useState(false)
   const [seen, setSeen] = useState(() => new Set([0, 1, photos.length - 1]))
+
+  // Plein écran prêt avant le premier clic, sans peser sur le chargement.
+  useEffect(() => {
+    const warm = () => setTimeout(() => void loadLightbox(), 1500)
+    if (document.readyState === "complete") warm()
+    else addEventListener("load", warm, { once: true })
+    return () => removeEventListener("load", warm)
+  }, [])
 
   useEffect(() => {
     setSeen((s) => {
@@ -90,6 +102,7 @@ export function Slideshow({ photos, label, className, frameClassName = "aspect-[
                   fill
                   sizes={sizes}
                   priority={priority && i === 0}
+                  fetchPriority={priority && i === 0 ? "high" : undefined}
                   placeholder="blur"
                   blurDataURL={ph.blur}
                   className="object-cover"

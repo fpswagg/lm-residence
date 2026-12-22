@@ -20,6 +20,11 @@ export const loadMotion = () =>
   ))
 /** Le module s'il est déjà là (sinon null: pas d'animation pour ce geste-là). */
 export const motionNow = () => core
+/** Pour un geste: le module s'il est là, sinon lance son chargement et rend null. */
+export const motionOrLoad = () => {
+  if (!core) void loadMotion().catch(() => {})
+  return core
+}
 
 export { reducedMotion, finePointer } from "./env"
 
@@ -122,6 +127,11 @@ function forget(el: Element | null | undefined, job: Job) {
       io?.unobserve(el)
     }
   }
+}
+
+/** Composant animé seulement aux gestes: GSAP se charge après la page, comme les autres. */
+export function useMotionSoon() {
+  useEffect(() => boot(), [])
 }
 
 /** Comme useGSAP, mais installé quand la section approche de l'écran (eager: tout de suite;

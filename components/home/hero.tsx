@@ -99,6 +99,7 @@ export function Hero({ photo }: { photo: Photo }) {
               alt={photo.alt}
               fill
               priority
+              fetchPriority="high"
               sizes="(min-width: 768px) 30rem, 66vw"
               placeholder="blur"
               blurDataURL={photo.blur}

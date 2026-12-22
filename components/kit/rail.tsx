@@ -1,7 +1,7 @@
 "use client"
 
 import { Children, useCallback, useRef, useState, type KeyboardEvent, type ReactNode } from "react"
-import { gsap, Draggable, useGSAP, reducedMotion } from "@/components/motion/gsap-core"
+import { motionNow, motionOrLoad, reducedMotion, useLazyGSAP } from "@/components/motion/gsap"
 import { ArrowButton, Counter, Progress } from "./controls"
 import { cn } from "@/lib/utils"
 import { useLang } from "@/components/site/lang"
@@ -27,7 +27,7 @@ export function Rail({ children, label, className, itemClassName = "w-[78vw] sm:
   const t = pick(useLang())
   const view = useRef<HTMLDivElement>(null)
   const track = useRef<HTMLDivElement>(null)
-  const drag = useRef<Draggable | null>(null)
+  const drag = useRef<{ update: () => void } | null>(null)
   const dragged = useRef(false)
   const items = Children.toArray(children)
   const [state, setState] = useState({ index: 0, progress: 0, scrollable: true })
@@ -46,14 +46,15 @@ export function Rail({ children, label, className, itemClassName = "w-[78vw] sm:
     const t = track.current
     if (!t) return
     const { max, points } = metrics()
-    const x = -(gsap.getProperty(t, "x") as number)
+    const x = -((motionNow()?.gsap.getProperty(t, "x") as number) || 0)
     let index = 0
     for (let i = 0; i < points.length; i++) if (Math.abs(points[i]! - x) < Math.abs(points[index]! - x)) index = i
     setState({ index, progress: max ? x / max : 1, scrollable: max > 4 })
   }, [metrics])
 
-  useGSAP(
-    () => {
+  // Le glisser s'installe quand la bande approche de l'écran (GSAP chargé après la page).
+  useLazyGSAP(
+    ({ Draggable }) => {
       const t = track.current!
       const reduce = reducedMotion()
       const [d] = Draggable.create(t, {
@@ -97,6 +98,8 @@ export function Rail({ children, label, className, itemClassName = "w-[78vw] sm:
     if (!t) return
     const { points } = metrics()
     const n = Math.max(0, Math.min(points.length - 1, i))
+    const gsap = motionOrLoad()?.gsap
+    if (!gsap) return
     gsap.to(t, {
       x: -points[n]!,
       duration: reducedMotion() ? 0 : 1.1,

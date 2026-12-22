@@ -1,7 +1,7 @@
 "use client"
 
 import { useCallback, useEffect, useRef, useState, type PointerEvent as ReactPointerEvent, type MouseEvent, type RefObject } from "react"
-import { gsap, reducedMotion } from "@/components/motion/gsap-core"
+import { motionNow, motionOrLoad, reducedMotion, useMotionSoon } from "@/components/motion/gsap"
 
 export type SlideEffect = "wipe" | "fade"
 
@@ -18,6 +18,14 @@ interface Options {
 
 const clamp = (v: number, a: number, b: number) => Math.min(b, Math.max(a, v))
 
+/** gsap.set(el, { clearProps, visibility }) même avant que GSAP soit là (saut sans animation). */
+function reset(el: HTMLElement, clear: string, visibility?: "hidden" | "visible") {
+  const g = motionNow()?.gsap
+  if (g) return void g.set(el, { ...(visibility && { visibility }), clearProps: clear })
+  if (visibility) el.style.visibility = visibility
+  for (const p of clear.split(",")) el.style.removeProperty(p.replace(/[A-Z]/g, (c) => "-" + c.toLowerCase()))
+}
+
 /**
  * Moteur commun des carrousels: les diapositives ([data-slide] > [data-slide-media]) sont empilées
  * dans `stage`. La transition est une timeline en pause que l'on pilote: au clic elle se joue, au
@@ -30,6 +38,7 @@ export function useSlides(stage: RefObject<HTMLElement | null>, { count, initial
   const tl = useRef<gsap.core.Timeline | null>(null)
   const target = useRef<{ to: number; dir: 1 | -1 } | null>(null)
   const dragged = useRef(false)
+  useMotionSoon()
 
   const slides = () => (stage.current ? Array.from(stage.current.querySelectorAll<HTMLElement>(":scope > [data-slide]")) : [])
   const media = (el: HTMLElement) => el.querySelector<HTMLElement>("[data-slide-media]") ?? el
@@ -43,12 +52,12 @@ export function useSlides(stage: RefObject<HTMLElement | null>, { count, initial
     const a = s[cur.current]
     const b = s[t.to]
     if (a && a !== b) {
-      gsap.set(a, { visibility: "hidden", clearProps: "clipPath,zIndex,opacity" })
-      gsap.set(media(a), { clearProps: "transform" })
+      reset(a, "clipPath,zIndex,opacity", "hidden")
+      reset(media(a), "transform")
     }
     if (b) {
-      gsap.set(b, { visibility: "visible", clearProps: "clipPath,zIndex,opacity" })
-      gsap.set(media(b), { clearProps: "transform" })
+      reset(b, "clipPath,zIndex,opacity", "visible")
+      reset(media(b), "transform")
       b.removeAttribute("aria-hidden")
     }
     a?.setAttribute("aria-hidden", "true")
@@ -64,13 +73,13 @@ export function useSlides(stage: RefObject<HTMLElement | null>, { count, initial
     const s = slides()
     if (t) {
       const b = s[t.to]
-      if (b && t.to !== cur.current) gsap.set(b, { visibility: "hidden", clearProps: "clipPath,zIndex,opacity" })
-      if (b) gsap.set(media(b), { clearProps: "transform" })
+      if (b && t.to !== cur.current) reset(b, "clipPath,zIndex,opacity", "hidden")
+      if (b) reset(media(b), "transform")
     }
     const a = s[cur.current]
     if (a) {
-      gsap.set(a, { clearProps: "zIndex,opacity" })
-      gsap.set(media(a), { clearProps: "transform" })
+      reset(a, "zIndex,opacity")
+      reset(media(a), "transform")
     }
     target.current = null
     tl.current?.kill()
@@ -83,7 +92,8 @@ export function useSlides(stage: RefObject<HTMLElement | null>, { count, initial
       const s = slides()
       const a = s[cur.current]
       const b = s[to]
-      if (!a || !b) return null
+      const gsap = motionNow()?.gsap
+      if (!a || !b || !gsap) return null
       target.current = { to, dir }
       const t = gsap.timeline({ paused: true, defaults: { ease: "none", duration: 1 } })
       t.set(a, { zIndex: 1 }, 0)
@@ -107,7 +117,7 @@ export function useSlides(stage: RefObject<HTMLElement | null>, { count, initial
   /** Termine net une transition en cours (clic rapide pendant l'animation). */
   const flush = useCallback(() => {
     if (!tl.current) return
-    gsap.killTweensOf(tl.current)
+    motionNow()?.gsap.killTweensOf(tl.current)
     tl.current.progress(1)
     commit()
   }, [commit])
@@ -118,7 +128,8 @@ export function useSlides(stage: RefObject<HTMLElement | null>, { count, initial
       const to = wrap(i)
       if (to === cur.current) return
       const d: 1 | -1 = dir ?? (to > cur.current ? 1 : -1)
-      if (reducedMotion()) {
+      const gsap = motionOrLoad()?.gsap
+      if (reducedMotion() || !gsap) {
         target.current = { to, dir: d }
         commit()
         return
@@ -154,6 +165,7 @@ export function useSlides(stage: RefObject<HTMLElement | null>, { count, initial
       if (!el) return
       flush()
       dragged.current = false
+      const gsap = motionOrLoad()?.gsap
       const x0 = e.clientX
       const y0 = e.clientY
       const w = el.clientWidth || 1
@@ -161,10 +173,10 @@ export function useSlides(stage: RefObject<HTMLElement | null>, { count, initial
       let dir: 1 | -1 | 0 = 0
       let last = { x: x0, y: y0, t: performance.now() }
       let vel = { x: 0, y: 0 }
-      const reduce = reducedMotion()
+      const reduce = reducedMotion() || !gsap
       const rubber = (dx: number) => {
         const m = media(slides()[cur.current]!)
-        gsap.set(m, { x: dx * 0.18 })
+        gsap?.set(m, { x: dx * 0.18 })
       }
 
       const move = (ev: PointerEvent) => {
@@ -220,11 +232,12 @@ export function useSlides(stage: RefObject<HTMLElement | null>, { count, initial
         if (dir === 0) {
           // Bord sans boucle: retour élastique.
           const m = media(slides()[cur.current]!)
+          if (!gsap) return
           gsap.to(m, { x: 0, duration: 0.9, ease: "elastic.out(1, 0.6)", onComplete: () => void gsap.set(m, { clearProps: "transform" }) })
           return
         }
         const t = tl.current
-        if (!t) return
+        if (!t || !gsap) return
         const p = t.progress()
         // L'élan du geste fixe la durée de la fin du mouvement: plus on lance vite, plus ça file.
         const speed = Math.max(Math.abs(vel.x) * 1000, 900)
