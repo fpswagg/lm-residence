@@ -1,5 +1,5 @@
 {
-  "_doc": "Photos retenues (source: masters/images). note 1-5, focal = point d'intérêt pour le recadrage (0..1). Générées par scripts/optimize-images.mjs dans public/img/<id>.jpg",
+  "_doc": "Photos retenues (source: masters/images). note 1-5, focal = point d'intérêt pour le recadrage (0..1). Générées par scripts/grade-photos.py dans public/img/<id>.jpg",
   "photos": [
     { "id": "salle-a-manger-ac", "file": "DSC_0176.JPG", "studio": "alain-christophe", "room": "salle-a-manger", "note": 5, "focal": [0.45, 0.55], "alt": "Table ronde et chaises en bois tourné près de la rambarde en fer forgé, studio Alain-Christophe" },
     { "id": "mezzanine-ac", "file": "DSC_0177.JPG", "studio": "alain-christophe", "room": "salon", "note": 4, "focal": [0.5, 0.5], "alt": "Vue depuis la mezzanine sur le salon et la cuisine du studio Alain-Christophe" },
