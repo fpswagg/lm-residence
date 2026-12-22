@@ -1,5 +1,7 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  // Phones: the CSS ships inside the HTML, no extra round trip before first paint.
+  experimental: { inlineCss: true },
   // Share images read the residence photos from disk.
   outputFileTracingIncludes: { '/*/**': ['./public/img/**'] },
   images: {
