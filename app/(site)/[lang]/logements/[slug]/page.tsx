@@ -1,6 +1,7 @@
 import type { Metadata } from "next"
 import { notFound } from "next/navigation"
 import { Slideshow } from "@/components/kit/slideshow"
+import { Defer } from "@/components/site/defer"
 import { Rail } from "@/components/kit/rail"
 import { RoomCard } from "@/components/kit/room-card"
 import { Accordion } from "@/components/kit/accordion"
@@ -128,22 +129,24 @@ export default async function LogementPage({ params }: { params: Params }) {
               {t("Avant ", "Before ")}<em className="display-italic text-brass-deep">{t("d’arriver", "you arrive")}</em>
             </h2>
           </div>
-          <Accordion
-            className="col-span-12 lg:col-span-7 lg:col-start-6"
-            single
-            defaultOpen={0}
-            items={policies.map((p) => ({
-              title: p.title,
-              meta: p.meta,
-              content: (
-                <ul className="space-y-2">
-                  {p.lines.map((x) => (
-                    <li key={x}>{x}</li>
-                  ))}
-                </ul>
-              ),
-            }))}
-          />
+          <Defer>
+            <Accordion
+              className="col-span-12 lg:col-span-7 lg:col-start-6"
+              single
+              defaultOpen={0}
+              items={policies.map((p) => ({
+                title: p.title,
+                meta: p.meta,
+                content: (
+                  <ul className="space-y-2">
+                    {p.lines.map((x) => (
+                      <li key={x}>{x}</li>
+                    ))}
+                  </ul>
+                ),
+              }))}
+            />
+          </Defer>
         </div>
       </section>
 
@@ -176,22 +179,24 @@ export default async function LogementPage({ params }: { params: Params }) {
       </section>
 
       <section data-theme="light" className="bg-paper py-[clamp(5rem,10vw,9rem)]" aria-labelledby="t-autres">
-        <Rail
-          label={t("Les autres logements", "The other rooms")}
-          head={
-            <div>
-              <Eyebrow n="04">{t("Les autres portes", "The other doors")}</Eyebrow>
-              <h2 id="t-autres" className="display text-big mt-6">
-                {t("Voir ", "Look ")}<em className="display-italic text-brass-deep">{t("ailleurs", "around")}</em>
-              </h2>
-            </div>
-          }
-          itemClassName="w-[78vw] sm:w-[44vw] lg:w-[29vw]"
-        >
-          {others.map((o) => (
-            <RoomCard key={o.slug} room={o} n={logements.indexOf(o) + 1} arch />
-          ))}
-        </Rail>
+        <Defer>
+          <Rail
+            label={t("Les autres logements", "The other rooms")}
+            head={
+              <div>
+                <Eyebrow n="04">{t("Les autres portes", "The other doors")}</Eyebrow>
+                <h2 id="t-autres" className="display text-big mt-6">
+                  {t("Voir ", "Look ")}<em className="display-italic text-brass-deep">{t("ailleurs", "around")}</em>
+                </h2>
+              </div>
+            }
+            itemClassName="w-[78vw] sm:w-[44vw] lg:w-[29vw]"
+          >
+            {others.map((o) => (
+              <RoomCard key={o.slug} room={o} n={logements.indexOf(o) + 1} arch />
+            ))}
+          </Rail>
+        </Defer>
       </section>
     </>
   )
