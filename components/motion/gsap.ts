@@ -1,28 +1,159 @@
 "use client"
 
-import gsap from "gsap"
-import { ScrollTrigger } from "gsap/ScrollTrigger"
-import { SplitText } from "gsap/SplitText"
-import { CustomEase } from "gsap/CustomEase"
-import { Draggable } from "gsap/Draggable"
-import { InertiaPlugin } from "gsap/InertiaPlugin"
-import { Flip } from "gsap/Flip"
-import { useGSAP } from "@gsap/react"
+import { useEffect, useLayoutEffect } from "react"
+import type React from "react"
 
-if (typeof window !== "undefined") {
-  gsap.registerPlugin(ScrollTrigger, SplitText, CustomEase, Draggable, InertiaPlugin, Flip, useGSAP)
-  // Courbes maison: "lm" = sortie longue et douce, "door" = ouverture de porte (lente, puis franche).
-  CustomEase.create("lm", "0.16, 1, 0.3, 1")
-  CustomEase.create("door", "0.76, 0, 0.24, 1")
-  gsap.defaults({ ease: "lm", duration: 1.2 })
-  ScrollTrigger.config({ ignoreMobileResize: true })
+/* Point d'entrée léger des animations: GSAP (./gsap-core) n'est pas dans le JS de départ. Il se
+ * charge juste après la page (ou au premier geste) et chaque animation s'installe ensuite. */
+type Core = typeof import("./gsap-core")
+export type { Core as Motion }
+let core: Core | null = null
+let loading: Promise<Core> | null = null
+export const loadMotion = () =>
+  (loading ??= import("./gsap-core").then(
+    (m) => (core = m),
+    (e) => {
+      // No animations at all: show whatever was waiting hidden for them (html.nomotion).
+      document.documentElement.classList.add("nomotion")
+      throw e
+    },
+  ))
+/** Le module s'il est déjà là (sinon null: pas d'animation pour ce geste-là). */
+export const motionNow = () => core
+
+export { reducedMotion, finePointer } from "./env"
+
+// Layout effect, like useGSAP: the cleanup must undo pins (which wrap nodes) before React
+// removes the DOM on a page change.
+const useIsoLayoutEffect = typeof document !== "undefined" ? useLayoutEffect : useEffect
+
+/* ---------- Mise en place différée ----------
+ * Les animations de scroll ne servent pas au premier affichage. Chacune s'installe quand sa
+ * section approche de l'écran, après le chargement, une par une pendant les temps morts du
+ * navigateur. « gesture »: seulement au premier geste (le pin du hero, inutile tant qu'on ne
+ * défile pas). Tout ce qui est en attente et proche de l'écran passe au premier geste. */
+type Job = () => void
+const queue: Job[] = []
+const waiting: Job[] = []
+let loaded = false
+let gestured = false
+let dirty = false
+let scheduled = false
+const idle = (fn: (d?: IdleDeadline) => void) =>
+  "requestIdleCallback" in window ? requestIdleCallback(fn, { timeout: 800 }) : setTimeout(fn, 32)
+
+function pump(deadline?: IdleDeadline, all = false) {
+  scheduled = false
+  if (!core) {
+    // Jobs run against the loaded module, so the final refresh sees all of them.
+    void loadMotion().then(() => (all ? pump(undefined, true) : schedule()), () => {})
+    return
+  }
+  const until = performance.now() + 10
+  while (queue.length && (all || (deadline ? deadline.timeRemaining() > 4 : performance.now() < until))) {
+    queue.shift()!()
+    dirty = true
+  }
+  if (queue.length) schedule()
+  else if (dirty) {
+    dirty = false
+    core?.ScrollTrigger.refresh()
+  }
+}
+function schedule() {
+  if (scheduled || !loaded) return
+  scheduled = true
+  idle(pump)
 }
 
-export const reducedMotion = () =>
-  typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches
+let booted = false
+function boot() {
+  if (booted) return
+  booted = true
+  const evs = ["pointerdown", "keydown", "wheel", "touchstart", "scroll"] as const
+  const onGesture = () => {
+    evs.forEach((e) => removeEventListener(e, onGesture))
+    gestured = true
+    loaded = true
+    queue.push(...waiting.splice(0))
+    pump(undefined, true)
+  }
+  evs.forEach((e) => addEventListener(e, onGesture, { passive: true }))
+  const ready = () =>
+    setTimeout(() => {
+      loaded = true
+      void loadMotion()
+      schedule()
+    }, 300)
+  if (document.readyState === "complete") ready()
+  else addEventListener("load", ready, { once: true })
+}
 
-/** Pointeur fin (souris): curseur, aimant, survols riches. */
-export const finePointer = () =>
-  typeof window !== "undefined" && window.matchMedia("(hover: hover) and (pointer: fine)").matches
+let io: IntersectionObserver | undefined
+const jobsOf = new WeakMap<Element, Job[]>()
+function observe(el: Element, job: Job) {
+  io ??= new IntersectionObserver(
+    (entries) => {
+      for (const e of entries) {
+        if (!e.isIntersecting) continue
+        io!.unobserve(e.target)
+        queue.push(...(jobsOf.get(e.target) ?? []))
+        jobsOf.delete(e.target)
+        if (gestured) pump(undefined, true)
+        else schedule()
+      }
+    },
+    { rootMargin: "0px 0px 75% 0px" },
+  )
+  jobsOf.set(el, [...(jobsOf.get(el) ?? []), job])
+  io.observe(el)
+}
+function forget(el: Element | null | undefined, job: Job) {
+  for (const list of [queue, waiting]) {
+    const i = list.indexOf(job)
+    if (i >= 0) list.splice(i, 1)
+  }
+  const js = el && jobsOf.get(el)
+  if (js) {
+    const left = js.filter((j) => j !== job)
+    if (left.length) jobsOf.set(el, left)
+    else {
+      jobsOf.delete(el)
+      io?.unobserve(el)
+    }
+  }
+}
 
-export { gsap, ScrollTrigger, SplitText, Draggable, InertiaPlugin, Flip, useGSAP }
+/** Comme useGSAP, mais installé quand la section approche de l'écran (eager: tout de suite;
+ *  gesture: au premier geste de l'utilisateur). */
+export function useLazyGSAP(
+  callback: (m: Core) => void | (() => void),
+  { scope, eager = false, gesture = false }: { scope: React.RefObject<Element | null>; eager?: boolean; gesture?: boolean },
+) {
+  useIsoLayoutEffect(
+    () => {
+      const el = scope.current
+      let ctx: gsap.Context | undefined
+      let alive = true
+      const run = (m: Core) => {
+        if (alive) ctx = m.gsap.context(() => callback(m), el ?? undefined)
+      }
+      const job = () => (core ? run(core) : void loadMotion().then(run))
+      boot()
+      if (eager) job()
+      else if (gesture && !gestured) waiting.push(job)
+      else if (el) observe(el, job)
+      else {
+        queue.push(job)
+        schedule()
+      }
+      return () => {
+        alive = false
+        forget(el, job)
+        ctx?.revert()
+      }
+    },
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [],
+  )
+}

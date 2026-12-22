@@ -2,7 +2,7 @@
 
 import Image from "next/image"
 import { useRef } from "react"
-import { gsap, useGSAP, reducedMotion } from "@/components/motion/gsap"
+import { useLazyGSAP, reducedMotion } from "@/components/motion/gsap"
 import { TLink } from "@/components/site/transition"
 import { ArrowIcon } from "@/components/site/icons"
 import { fcfa, type Logement } from "@/lib/logements"
@@ -20,8 +20,8 @@ export function Rooms({ rooms, showPrices }: { rooms: Logement[]; showPrices: bo
   const intro = useContent().textes["Page Logements"]?.texte
   const root = useRef<HTMLElement>(null)
 
-  useGSAP(
-    () => {
+  useLazyGSAP(
+    ({ gsap }) => {
       if (reducedMotion()) return
       const q = gsap.utils.selector(root)
       const mm = gsap.matchMedia()

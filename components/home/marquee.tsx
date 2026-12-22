@@ -1,13 +1,13 @@
 "use client"
 
 import { useRef } from "react"
-import { gsap, ScrollTrigger, useGSAP, reducedMotion } from "@/components/motion/gsap"
+import { useLazyGSAP, reducedMotion } from "@/components/motion/gsap"
 
 /** Bandeau de mots qui défile; il accélère et change de sens avec le scroll. */
 export function Marquee({ words }: { words: string[] }) {
   const root = useRef<HTMLDivElement>(null)
-  useGSAP(
-    () => {
+  useLazyGSAP(
+    ({ gsap, ScrollTrigger }) => {
       if (reducedMotion()) return
       const track = root.current!.querySelector("[data-track]")!
       const loop = gsap.to(track, { xPercent: -50, duration: 38, ease: "none", repeat: -1 })

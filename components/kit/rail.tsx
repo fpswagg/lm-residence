@@ -1,7 +1,7 @@
 "use client"
 
 import { Children, useCallback, useRef, useState, type KeyboardEvent, type ReactNode } from "react"
-import { gsap, Draggable, useGSAP, reducedMotion } from "@/components/motion/gsap"
+import { gsap, Draggable, useGSAP, reducedMotion } from "@/components/motion/gsap-core"
 import { ArrowButton, Counter, Progress } from "./controls"
 import { cn } from "@/lib/utils"
 import { useLang } from "@/components/site/lang"

@@ -2,7 +2,7 @@
 
 import Image from "next/image"
 import { useRef } from "react"
-import { gsap, useGSAP, reducedMotion } from "@/components/motion/gsap"
+import { useLazyGSAP, reducedMotion } from "@/components/motion/gsap"
 import type { Photo } from "@/lib/photos"
 import { useT } from "@/components/site/lang"
 
@@ -25,8 +25,8 @@ export function Journee({ moments }: { moments: Moment[] }) {
   const t = useT()
   const root = useRef<HTMLElement>(null)
 
-  useGSAP(
-    () => {
+  useLazyGSAP(
+    ({ gsap }) => {
       if (reducedMotion()) return
       const q = gsap.utils.selector(root)
       const mm = gsap.matchMedia()

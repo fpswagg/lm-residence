@@ -66,6 +66,7 @@
   --font-sans: var(--font-geist), ui-sans-serif, system-ui, sans-serif;
   --font-serif: var(--font-fraunces), ui-serif, Georgia, serif;
   --font-display: var(--font-fraunces), ui-serif, Georgia, serif;
+  --font-display-italic: var(--font-fraunces-italic), ui-serif, Georgia, serif;
 
   --color-paper: var(--paper);
   --color-paper-2: var(--paper-2);
@@ -188,7 +189,7 @@ html.lenis body {
   text-wrap: balance;
 }
 @utility display-italic {
-  font-family: var(--font-display);
+  font-family: var(--font-display-italic);
   font-style: italic;
   font-weight: 300;
   font-variation-settings: "opsz" 144, "SOFT" 100, "WONK" 1;
@@ -340,4 +341,50 @@ html.js:not(.seen) .preloader {
 }
 @keyframes marquee {
   to { transform: translateX(-50%); }
+}
+
+/* Entrée du hero. Téléphone: en CSS pur (pas de script à attendre). Plus grand: GSAP ouvre la
+   porte; en attendant, les pièces restent cachées (seulement avec JS, et pas si GSAP manque). */
+@media (min-width: 768px) and (prefers-reduced-motion: no-preference) {
+  html.js:not(.nomotion) [data-hero-arch] {
+    clip-path: inset(100% 0% 0% 0%);
+  }
+  html.js:not(.nomotion) [data-hero-line] {
+    transform: translateY(105%);
+  }
+  html.js:not(.nomotion) [data-hero-fade] {
+    opacity: 0;
+  }
+}
+@media (max-width: 767px) and (prefers-reduced-motion: no-preference) {
+  html.js [data-hero-line] {
+    animation: hero-rise 1.4s var(--ease-out) 0.15s backwards;
+  }
+  html.js [data-hero-l2] [data-hero-line] {
+    animation-delay: 0.3s;
+  }
+  html.js [data-hero-fade] {
+    animation: hero-fade 1s var(--ease-out) 0.7s backwards;
+  }
+}
+@keyframes hero-rise {
+  from {
+    transform: translateY(105%);
+  }
+}
+@keyframes hero-fade {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+}
+
+/* Téléphone: les sections hors écran ne sont mises en page qu'en approchant (moins de travail
+   au chargement). Rien n'y est épinglé sur téléphone, sauf le hero (premier enfant, exclu). */
+@media (max-width: 767px) {
+  main > :not(:first-child),
+  body > footer {
+    content-visibility: auto;
+    contain-intrinsic-size: auto 900px;
+  }
 }

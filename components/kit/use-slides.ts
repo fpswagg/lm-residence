@@ -1,7 +1,7 @@
 "use client"
 
 import { useCallback, useEffect, useRef, useState, type PointerEvent as ReactPointerEvent, type MouseEvent, type RefObject } from "react"
-import { gsap, reducedMotion } from "@/components/motion/gsap"
+import { gsap, reducedMotion } from "@/components/motion/gsap-core"
 
 export type SlideEffect = "wipe" | "fade"
 

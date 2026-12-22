@@ -1,7 +1,7 @@
 "use client"
 
 import { useRef, type ElementType, type ReactNode } from "react"
-import { gsap, SplitText, useGSAP, reducedMotion } from "./gsap"
+import { useLazyGSAP, reducedMotion } from "./gsap"
 import { whenOpen } from "@/lib/gate"
 
 interface Props {
@@ -20,8 +20,8 @@ interface Props {
 /** Titre ou paragraphe révélé ligne par ligne. Sans JS ou avec moins d'animations: texte visible. */
 export function SplitReveal({ as: Tag = "div", children, className, on = "scroll", by = "lines", delay = 0, stagger, id }: Props) {
   const ref = useRef<HTMLElement>(null)
-  useGSAP(
-    () => {
+  useLazyGSAP(
+    ({ gsap, SplitText }) => {
       if (reducedMotion()) return
       const el = ref.current!
       let played = false
@@ -69,7 +69,7 @@ export function SplitReveal({ as: Tag = "div", children, className, on = "scroll
         split.revert()
       }
     },
-    { scope: ref },
+    { scope: ref, eager: on === "gate" },
   )
   return (
     <Tag ref={ref} className={className} id={id}>

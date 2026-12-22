@@ -1,7 +1,7 @@
 "use client"
 
 import { useRef, type ReactNode } from "react"
-import { gsap, useGSAP, reducedMotion } from "@/components/motion/gsap"
+import { gsap, useGSAP, reducedMotion } from "@/components/motion/gsap-core"
 import { cn } from "@/lib/utils"
 
 /** Confirmation d'envoi: le cercle et la coche se tracent, le titre monte. */

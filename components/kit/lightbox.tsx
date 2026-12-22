@@ -3,7 +3,7 @@
 import Image from "next/image"
 import { createPortal } from "react-dom"
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react"
-import { gsap, reducedMotion } from "@/components/motion/gsap"
+import { gsap, reducedMotion } from "@/components/motion/gsap-core"
 import { useLenis } from "@/components/motion/motion-provider"
 import { useSlides } from "./use-slides"
 import { ArrowButton, CloseIcon, Counter, Progress, Thumbs } from "./controls"

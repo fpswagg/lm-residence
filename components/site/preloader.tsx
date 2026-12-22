@@ -1,7 +1,7 @@
 "use client"
 
-import { useRef } from "react"
-import { gsap, useGSAP } from "@/components/motion/gsap"
+import { useEffect, useRef } from "react"
+import { loadMotion } from "@/components/motion/gsap"
 import { openGate } from "@/lib/gate"
 
 const SEEN = "lm-seen"
@@ -14,15 +14,36 @@ const SEEN = "lm-seen"
 export function Preloader() {
   const root = useRef<HTMLDivElement>(null)
 
-  useGSAP(
-    () => {
-      const el = root.current!
-      const html = document.documentElement
-      if (html.classList.contains("seen")) {
+  useEffect(() => {
+    const el = root.current!
+    const html = document.documentElement
+    if (html.classList.contains("seen")) {
+      el.remove()
+      openGate()
+      return
+    }
+    let alive = true
+    let off: (() => void) | void
+    loadMotion().then(
+      ({ gsap }) => {
+        if (!alive) return
+        const ctx = gsap.context(() => play(gsap, el), el)
+        off = () => ctx.revert()
+      },
+      // GSAP unreachable: no show, open the page straight away.
+      () => {
         el.remove()
         openGate()
-        return
-      }
+      },
+    )
+    return () => {
+      alive = false
+      off?.()
+    }
+  }, [])
+
+  function play(gsap: typeof import("gsap").gsap, el: HTMLDivElement) {
+    {
       try {
         sessionStorage.setItem(SEEN, "1")
       } catch {}
@@ -73,9 +94,8 @@ export function Preloader() {
       return () => {
         cancelled = true
       }
-    },
-    { scope: root },
-  )
+    }
+  }
 
   return (
     <div

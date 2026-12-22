@@ -1,7 +1,7 @@
 "use client"
 
 import { useRef, type MouseEvent, type ReactNode } from "react"
-import { gsap, reducedMotion } from "@/components/motion/gsap"
+import { gsap, reducedMotion } from "@/components/motion/gsap-core"
 import { cn } from "@/lib/utils"
 
 export interface AccordionItem {

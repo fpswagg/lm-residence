@@ -2,7 +2,7 @@
 
 import Image from "next/image"
 import { useRef } from "react"
-import { gsap, useGSAP, reducedMotion } from "@/components/motion/gsap"
+import { useLazyGSAP, reducedMotion } from "@/components/motion/gsap"
 import { whenOpen } from "@/lib/gate"
 import type { Photo } from "@/lib/photos"
 import { heroVideo } from "@/lib/site"
@@ -23,22 +23,34 @@ export function Hero({ photo }: { photo: Photo }) {
   const doors = inWords(lang, n)
   const root = useRef<HTMLElement>(null)
 
-  useGSAP(
-    () => {
+  // Entrance. Phones: plain CSS (globals.css, .hero-*), so it needs no script and the photo shows
+  // at once. Larger screens: the door, with GSAP; until it runs the parts wait hidden (html.js).
+  useLazyGSAP(
+    ({ gsap }) => {
       const q = gsap.utils.selector(root)
       if (reducedMotion()) return
-      const phone = matchMedia("(max-width: 767px)").matches
+      if (matchMedia("(max-width: 767px)").matches) return
 
       // Entrée (à l'ouverture de la porte)
       const intro = gsap
         .timeline({ paused: true })
-        // Phones: the photo is there at once (it is the first thing they wait for); larger screens get the door.
-        .fromTo(q("[data-hero-arch]"), { clipPath: phone ? "inset(0% 0% 0% 0%)" : "inset(100% 0% 0% 0%)" }, { clipPath: "inset(0% 0% 0% 0%)", duration: 1.6, ease: "door" })
-        .fromTo(q("[data-hero-media]"), { scale: phone ? 1.2 : 1.45 }, { scale: 1.12, duration: 2.2 }, 0)
-        .from(q("[data-hero-line]"), { yPercent: 105, duration: 1.4, stagger: 0.12 }, 0.35)
-        .from(q("[data-hero-fade]"), { opacity: 0, y: 18, duration: 1, stagger: 0.08 }, 0.9)
+        // fromTo everywhere: the CSS start state (hidden) must not be read as the end state.
+        .fromTo(q("[data-hero-arch]"), { clipPath: "inset(100% 0% 0% 0%)" }, { clipPath: "inset(0% 0% 0% 0%)", duration: 1.6, ease: "door" })
+        .fromTo(q("[data-hero-media]"), { scale: 1.45 }, { scale: 1.12, duration: 2.2 }, 0)
+        .fromTo(q("[data-hero-line]"), { yPercent: 105, y: 0 }, { yPercent: 0, y: 0, duration: 1.4, stagger: 0.12 }, 0.35)
+        .fromTo(q("[data-hero-fade]"), { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: 1, stagger: 0.08 }, 0.9)
       const cancel = whenOpen(() => intro.play())
 
+      return () => cancel()
+    },
+    { scope: root, eager: true },
+  )
+
+  // Scroll: installed once the page is ready (it measures and pins, which is heavy at load).
+  useLazyGSAP(
+    ({ gsap }) => {
+      if (reducedMotion()) return
+      const q = gsap.utils.selector(root)
       // Scroll: l'arche remplit l'écran.
       const mm = gsap.matchMedia()
       mm.add({ desktop: "(min-width: 768px)", mobile: "(max-width: 767px)" }, (ctx) => {
@@ -49,18 +61,15 @@ export function Hero({ photo }: { photo: Photo }) {
             defaults: { ease: "none" },
           })
           .to(q("[data-hero-arch]"), { width: "100vw", height: "100svh", top: 0, borderRadius: 0, duration: 1 }, 0)
-          .to(q("[data-hero-media]"), { scale: 1, duration: 1 }, 0)
+          .fromTo(q("[data-hero-media]"), { scale: 1.12 }, { scale: 1, duration: 1, immediateRender: false }, 0)
           .to(q("[data-hero-l1]"), { xPercent: desktop ? -38 : -20, opacity: 0, duration: 0.7 }, 0)
           .to(q("[data-hero-l2]"), { xPercent: desktop ? 38 : 20, opacity: 0, duration: 0.7 }, 0)
-          .to(q("[data-hero-fade]"), { opacity: 0, y: -20, duration: 0.4 }, 0)
+          .fromTo(q("[data-hero-fade]"), { opacity: 1, y: 0 }, { opacity: 0, y: -20, duration: 0.4, immediateRender: false }, 0)
           .fromTo(q("[data-hero-caption]"), { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.35 }, 0.65)
       })
-      return () => {
-        cancel()
-        mm.revert()
-      }
+      return () => mm.revert()
     },
-    { scope: root },
+    { scope: root, gesture: true },
   )
 
   return (
@@ -119,7 +128,7 @@ export function Hero({ photo }: { photo: Photo }) {
       </h1>
 
       {/* Bas d'écran */}
-      <div className="absolute inset-x-0 bottom-0 z-10 shell flex items-end justify-between gap-6 pb-6 md:pb-8">
+      <div className="absolute inset-x-0 bottom-0 z-10 shell flex items-end justify-between gap-6 pb-6 pr-[5rem] md:pb-8 md:pr-[max(var(--gutter),7rem)]">
         <p data-hero-fade className="max-w-[34ch] text-[0.95rem] leading-snug text-ebony/75 max-md:hidden">
           {t(
             `${inWords("fr", studios).replace(/^une$/, "un").replace(/^./, (x) => x.toUpperCase())} studio${studios > 1 ? "s" : ""}${n - studios ? ` et ${inWords("fr", n - studios)} chambre${n - studios > 1 ? "s" : ""}` : ""} dans une maison calme de Yaoundé, quartier Hippodrome. Le chef, le chauffeur et la sécurité veillent sur votre séjour.`,

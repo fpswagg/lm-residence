@@ -2,7 +2,7 @@
 
 import Image from "next/image"
 import { useEffect, useRef } from "react"
-import { gsap, reducedMotion } from "@/components/motion/gsap"
+import { gsap, reducedMotion } from "@/components/motion/gsap-core"
 import { Magnetic } from "@/components/motion/magnetic"
 import { ArrowIcon } from "@/components/site/icons"
 import type { Photo } from "@/lib/photos"

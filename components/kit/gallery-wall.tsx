@@ -2,7 +2,7 @@
 
 import Image from "next/image"
 import { useLayoutEffect, useMemo, useRef, useState } from "react"
-import { gsap, Flip, ScrollTrigger, useGSAP, reducedMotion } from "@/components/motion/gsap"
+import { gsap, Flip, ScrollTrigger, useGSAP, reducedMotion } from "@/components/motion/gsap-core"
 import { Lightbox } from "./lightbox"
 import { roomLabel, type Photo } from "@/lib/photos"
 import { cn } from "@/lib/utils"

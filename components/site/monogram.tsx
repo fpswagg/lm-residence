@@ -15,7 +15,7 @@ export function Monogram({ className, title = "L.M. Résidence" }: { className?:
         y="66"
         textAnchor="middle"
         fill="currentColor"
-        style={{ fontFamily: "var(--font-display)", fontSize: 30, fontStyle: "italic", fontVariationSettings: '"opsz" 72, "SOFT" 100, "WONK" 1', fontWeight: 350 }}
+        style={{ fontFamily: "var(--font-display-italic)", fontSize: 30, fontStyle: "italic", fontVariationSettings: '"opsz" 72, "SOFT" 100, "WONK" 1', fontWeight: 350 }}
       >
         LM
       </text>

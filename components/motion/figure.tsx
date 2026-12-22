@@ -2,7 +2,7 @@
 
 import Image from "next/image"
 import { useRef } from "react"
-import { gsap, ScrollTrigger, useGSAP, reducedMotion } from "./gsap"
+import { useLazyGSAP, reducedMotion } from "./gsap"
 import { whenOpen } from "@/lib/gate"
 import type { Photo } from "@/lib/photos"
 import { cn } from "@/lib/utils"
@@ -23,8 +23,8 @@ interface Props {
 /** Photo cadrée (arche, portrait…): le cadre s'ouvre, l'image se pose et glisse doucement au scroll. */
 export function Figure({ photo, className, imgClassName, sizes, priority, reveal = "scroll", parallax = 10, cursor }: Props) {
   const ref = useRef<HTMLDivElement>(null)
-  useGSAP(
-    () => {
+  useLazyGSAP(
+    ({ gsap, ScrollTrigger }) => {
       if (reducedMotion()) return
       const box = ref.current!
       const img = box.querySelector("img")!
@@ -50,7 +50,7 @@ export function Figure({ photo, className, imgClassName, sizes, priority, reveal
       }
       return () => cancel()
     },
-    { scope: ref },
+    { scope: ref, eager: reveal === "gate" },
   )
   return (
     <div ref={ref} className={cn("relative overflow-hidden bg-paper-3", className)} data-cursor={cursor}>

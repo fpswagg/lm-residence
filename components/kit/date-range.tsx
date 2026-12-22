@@ -18,7 +18,7 @@ import {
 } from "date-fns"
 import { enGB, fr } from "date-fns/locale"
 import type { Lang } from "@/lib/i18n"
-import { gsap, reducedMotion } from "@/components/motion/gsap"
+import { gsap, reducedMotion } from "@/components/motion/gsap-core"
 import { ArrowButton } from "./controls"
 import { cn } from "@/lib/utils"
 

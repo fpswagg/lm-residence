@@ -15,7 +15,7 @@ import {
   type MouseEvent,
   type ReactNode,
 } from "react"
-import { gsap, reducedMotion } from "@/components/motion/gsap"
+import { motionNow, reducedMotion } from "@/components/motion/gsap"
 import { closeGate, openGate } from "@/lib/gate"
 import { useLenis } from "@/components/motion/motion-provider"
 
@@ -53,10 +53,12 @@ export function TransitionProvider({ children }: { children: ReactNode }) {
     (href) => {
       const target = new URL(href, window.location.href)
       if (busy.current) return
-      if (reducedMotion() || !curtain.current) {
+      const m = motionNow()
+      if (reducedMotion() || !curtain.current || !m) {
         router.push(href)
         return
       }
+      const { gsap } = m
       busy.current = true
       pending.current = target.pathname
       closeGate()
@@ -76,6 +78,7 @@ export function TransitionProvider({ children }: { children: ReactNode }) {
   // La nouvelle page est montée sous le rideau: on le retire.
   useEffect(() => {
     if (!busy.current || pending.current !== pathname) return
+    const { gsap } = motionNow()!
     const el = curtain.current!
     lenis?.start()
     gsap

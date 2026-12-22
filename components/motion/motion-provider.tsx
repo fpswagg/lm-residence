@@ -1,9 +1,9 @@
 "use client"
 
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from "react"
-import Lenis from "lenis"
+import type Lenis from "lenis"
 import { usePathname } from "next/navigation"
-import { gsap, ScrollTrigger, reducedMotion } from "./gsap"
+import { loadMotion, motionNow, reducedMotion } from "./gsap"
 
 const LenisContext = createContext<Lenis | null>(null)
 export const useLenis = () => useContext(LenisContext)
@@ -19,17 +19,27 @@ export function MotionProvider({ children }: { children: ReactNode }) {
     const weak = (navigator.hardwareConcurrency ?? 8) <= 2
     // Touch screens scroll natively: smoothing there only costs battery and time.
     if (reducedMotion() || weak || matchMedia("(pointer: coarse)").matches) return
-    const l = new Lenis({ duration: 1.15, easing: (t) => 1 - Math.pow(1 - t, 4), touchMultiplier: 1.4 })
-    l.on("scroll", ScrollTrigger.update)
-    const tick = (time: number) => l.raf(time * 1000)
-    gsap.ticker.add(tick)
-    gsap.ticker.lagSmoothing(0)
-    setLenis(l)
-    ;(window as unknown as { lenis?: Lenis }).lenis = l
+    // Loaded after the page, with GSAP: smoothing is a comfort, not part of the first paint.
+    let off = () => {}
+    let alive = true
+    void Promise.all([import("lenis"), loadMotion()]).then(([{ default: L }, { gsap, ScrollTrigger }]) => {
+      if (!alive) return
+      const l = new L({ duration: 1.15, easing: (t) => 1 - Math.pow(1 - t, 4), touchMultiplier: 1.4 })
+      l.on("scroll", ScrollTrigger.update)
+      const tick = (time: number) => l.raf(time * 1000)
+      gsap.ticker.add(tick)
+      gsap.ticker.lagSmoothing(0)
+      setLenis(l)
+      ;(window as unknown as { lenis?: Lenis }).lenis = l
+      off = () => {
+        gsap.ticker.remove(tick)
+        l.destroy()
+        setLenis(null)
+      }
+    })
     return () => {
-      gsap.ticker.remove(tick)
-      l.destroy()
-      setLenis(null)
+      alive = false
+      off()
     }
   }, [])
 
@@ -43,12 +53,12 @@ export function MotionProvider({ children }: { children: ReactNode }) {
     if (!hash) {
       lenis ? lenis.scrollTo(0, { immediate: true, force: true }) : window.scrollTo(0, 0)
     }
-    const t = setTimeout(() => ScrollTrigger.refresh(), 120)
+    const t = setTimeout(() => motionNow()?.ScrollTrigger.refresh(), 120)
     return () => clearTimeout(t)
   }, [pathname, lenis])
 
   useEffect(() => {
-    const onLoad = () => ScrollTrigger.refresh()
+    const onLoad = () => motionNow()?.ScrollTrigger.refresh()
     window.addEventListener("load", onLoad)
     document.fonts?.ready.then(onLoad)
     return () => window.removeEventListener("load", onLoad)

@@ -19,10 +19,19 @@ import { alternates } from "@/lib/seo"
 
 const fraunces = Fraunces({
   subsets: ["latin"],
-  style: ["normal", "italic"],
+  style: ["normal"],
   axes: ["SOFT", "WONK", "opsz"],
   variable: "--font-fraunces",
   display: "swap",
+})
+// The italic is its own file, not preloaded: it does not compete with the first photo on phones.
+const frauncesItalic = Fraunces({
+  subsets: ["latin"],
+  style: ["italic"],
+  axes: ["SOFT", "WONK", "opsz"],
+  variable: "--font-fraunces-italic",
+  display: "swap",
+  preload: false,
 })
 const geist = Geist({ subsets: ["latin"], variable: "--font-geist", display: "swap" })
 
@@ -59,6 +68,7 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
 export const viewport: Viewport = {
   themeColor: "#f3ede3",
   width: "device-width",
+  viewportFit: "cover",
   initialScale: 1,
 }
 
@@ -73,7 +83,7 @@ export default async function RootLayout({ children, params }: { children: React
   const c = await getContent(lang)
   const t = pick(lang)
   return (
-    <html lang={lang} className={`${fraunces.variable} ${geist.variable}`} suppressHydrationWarning>
+    <html lang={lang} className={`${fraunces.variable} ${frauncesItalic.variable} ${geist.variable}`} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: boot }} />
         <JsonLd data={businessSchema(c)} />

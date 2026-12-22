@@ -3,7 +3,7 @@
 import Image from "next/image"
 import { usePathname } from "next/navigation"
 import { useCallback, useEffect, useRef, useState } from "react"
-import { gsap, useGSAP, reducedMotion } from "@/components/motion/gsap"
+import { useLazyGSAP, reducedMotion } from "@/components/motion/gsap"
 import { useLenis } from "@/components/motion/motion-provider"
 import { Magnetic } from "@/components/motion/magnetic"
 import { TLink } from "./transition"
@@ -42,6 +42,7 @@ export function Header() {
   const menu = useRef<HTMLDivElement>(null)
   const tl = useRef<gsap.core.Timeline | null>(null)
   const [open, setOpen] = useState(false)
+  const [menuReady, setMenuReady] = useState(false)
   const [dark, setDark] = useState(false)
   const [hidden, setHidden] = useState(false)
   const [scrolled, setScrolled] = useState(false)
@@ -81,8 +82,8 @@ export function Header() {
     }
   }, [pathname])
 
-  useGSAP(
-    () => {
+  useLazyGSAP(
+    ({ gsap }) => {
       const m = menu.current!
       tl.current = gsap
         .timeline({ paused: true, defaults: { ease: "door" } })
@@ -92,8 +93,9 @@ export function Header() {
         .from("[data-menu-num]", { opacity: 0, duration: 0.6, stagger: 0.05 }, 0.55)
         .from("[data-menu-photo]", { clipPath: "inset(100% 0% 0% 0%)", duration: 1.2 }, 0.4)
         .from("[data-menu-foot]", { opacity: 0, y: 16, duration: 0.8, stagger: 0.06, ease: "lm" }, 0.6)
+      setMenuReady(true)
     },
-    { scope: menu },
+    { scope: menu, gesture: true },
   )
 
   const close = useCallback(() => setOpen(false), [])
@@ -111,14 +113,14 @@ export function Header() {
       document.body.style.overflow = ""
       if (t.progress() > 0) reducedMotion() ? t.progress(0).pause() : t.timeScale(1.6).reverse()
     }
-  }, [open, lenis])
+  }, [open, lenis, menuReady])
 
   // Fermer à chaque changement de page (le rideau couvre déjà).
   useEffect(() => {
     if (open) {
       setOpen(false)
       tl.current?.progress(0).pause()
-      gsap.set(menu.current, { visibility: "hidden" })
+      if (menu.current) menu.current.style.visibility = "hidden"
     }
     setPreview(MENU_PHOTOS[pathname] ?? MENU_PHOTOS["/"])
     // eslint-disable-next-line react-hooks/exhaustive-deps

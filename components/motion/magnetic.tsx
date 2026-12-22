@@ -1,14 +1,14 @@
 "use client"
 
 import { useRef, type ReactNode } from "react"
-import { gsap, useGSAP, finePointer, reducedMotion } from "./gsap"
+import { useLazyGSAP, finePointer, reducedMotion } from "./gsap"
 import { cn } from "@/lib/utils"
 
 /** Un élément attiré par la souris quand elle approche; il revient avec un léger rebond. */
 export function Magnetic({ children, strength = 0.35, className }: { children: ReactNode; strength?: number; className?: string }) {
   const ref = useRef<HTMLDivElement>(null)
-  useGSAP(
-    () => {
+  useLazyGSAP(
+    ({ gsap }) => {
       if (!finePointer() || reducedMotion()) return
       const el = ref.current!
       const inner = el.firstElementChild as HTMLElement | null

@@ -2,7 +2,7 @@
 
 import { useEffect, useRef } from "react"
 import { usePathname } from "next/navigation"
-import { gsap, finePointer, reducedMotion } from "@/components/motion/gsap"
+import { finePointer, loadMotion, motionNow, reducedMotion } from "@/components/motion/gsap"
 
 /**
  * Curseur (souris seulement): un point qui suit, une pastille qui grossit avec un mot sur les
@@ -16,6 +16,18 @@ export function Cursor() {
 
   useEffect(() => {
     if (!finePointer() || reducedMotion()) return
+    let alive = true
+    let off = () => {}
+    void loadMotion().then(({ gsap }) => {
+      if (alive) off = setup(gsap)
+    })
+    return () => {
+      alive = false
+      off()
+    }
+  }, [])
+
+  function setup(gsap: typeof import("gsap").gsap) {
     const d = dot.current!
     const r = ring.current!
     gsap.set([d, r], { xPercent: -50, yPercent: -50, x: -100, y: -100 })
@@ -60,11 +72,11 @@ export function Cursor() {
       document.documentElement.removeEventListener("pointerleave", leave)
       document.documentElement.removeEventListener("pointerenter", enter)
     }
-  }, [])
+  }
 
   // Après un changement de page, l'élément survolé a disparu.
   useEffect(() => {
-    if (ring.current) gsap.to(ring.current, { scale: 0, opacity: 0, duration: 0.3 })
+    if (ring.current) motionNow()?.gsap.to(ring.current, { scale: 0, opacity: 0, duration: 0.3 })
   }, [pathname])
 
   return (
